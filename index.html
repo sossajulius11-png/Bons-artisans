@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#087443">
+<title>Bons Artisans Bénin</title>
+<style>
+:root{--g:#087443;--gd:#075a37;--o:#ed8625;--bg:#f1f4f2;--white:#fff;--ink:#17231c;--muted:#748078;--line:#e3e9e5;--shadow:0 5px 18px #183b2810}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif;padding-bottom:76px}button,input,textarea,select{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:active{transform:scale(.97)}
+.app{max-width:720px;margin:auto;min-height:100vh;background:var(--bg)}
+/* Splash */
+#splash{position:fixed;inset:0;z-index:100;background:linear-gradient(145deg,#087443 0%,#064d30 72%,#ed8625 150%);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;transition:opacity .65s,transform .65s}
+#splash.out{opacity:0;transform:translateY(-12px);pointer-events:none}
+.splash-inner{width:85%;max-width:340px}
+.s-logo{width:104px;height:104px;margin:auto;border-radius:32px;background:#ffffff1c;border:1px solid #ffffff55;display:grid;place-items:center;font-size:54px;box-shadow:0 15px 40px #002b1b55;animation:logoIn .85s cubic-bezier(.2,1.5,.5,1) both,sway 2.5s ease-in-out 1s infinite}
+@keyframes logoIn{from{opacity:0;transform:scale(.35) rotate(-25deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes sway{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#splash h1{font-size:29px;margin:22px 0 7px;letter-spacing:-.7px;animation:rise .65s .2s both}
+#splash p{font-size:13px;color:#e2f3e8;animation:rise .65s .35s both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.loader{height:5px;background:#ffffff38;border-radius:9px;overflow:hidden;margin:28px auto 12px;width:180px}
+.loader i{display:block;width:0;height:100%;background:#fff;border-radius:9px;animation:load 2.1s ease forwards}
+@keyframes load{to{width:100%}}
+/* app header + screens */
+.topbar{position:sticky;top:0;z-index:30;background:#fff;padding:11px 14px 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px #17352208}
+.brand{font-weight:900;color:var(--g);font-size:20px;letter-spacing:-.6px}.brand span{color:var(--o)}
+.top-actions{display:flex;gap:8px}.round{width:39px;height:39px;border:0;border-radius:50%;background:#edf3ef;color:#254334;font-size:18px;position:relative}
+.dot{position:absolute;width:8px;height:8px;background:#ef8a2d;border:2px solid white;border-radius:50%;right:3px;top:3px}
+.screen{display:none;animation:screenIn .28s ease}.screen.active{display:block}@keyframes screenIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+main{padding-bottom:12px}
+.welcome{min-height:calc(100vh - 145px);display:flex;flex-direction:column;justify-content:center;padding:22px}
+.welcome-card{background:#fff;border-radius:25px;padding:24px 20px;text-align:center;box-shadow:var(--shadow);animation:cardIn .6s ease both}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.welcome-icon{width:78px;height:78px;margin:0 auto 14px;border-radius:24px;background:#e9f5ed;display:grid;place-items:center;font-size:39px}
+.welcome h1{font-size:27px;margin:0 0 9px;color:var(--g)}.welcome p{font-size:14px;line-height:1.55;color:var(--muted);margin:0 0 20px}
+.btn{border:0;border-radius:13px;padding:14px 16px;font-weight:800;background:var(--g);color:#fff;width:100%;box-shadow:0 5px 13px #08744325}.btn.orange{background:var(--o);box-shadow:0 5px 13px #ed862525}.btn.soft{background:#edf4ef;color:var(--g);box-shadow:none}.btn+.btn{margin-top:10px}
+.small-link{border:0;background:none;color:var(--g);font-weight:700;padding:13px}
+.feed-head{background:#fff;padding:12px 14px;border-bottom:1px solid var(--line)}
+.search{display:flex;align-items:center;background:#f0f3f1;border-radius:22px;padding:0 13px;gap:8px}.search input{border:0;outline:0;background:transparent;width:100%;padding:11px 0;font-size:14px}
+.quick-actions{display:flex;gap:8px;margin-top:10px}.quick-actions button{flex:1;border:0;border-radius:10px;padding:10px 4px;background:#f5f7f5;color:#52645a;font-size:12px;font-weight:700}
+.stories-wrap{background:#fff;padding:13px 10px 12px;border-bottom:7px solid var(--bg);overflow:hidden}
+.stories{display:flex;gap:11px;overflow-x:auto;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
+.story{flex:0 0 76px;text-align:center;font-size:10px;font-weight:700;color:#4e5b53}
+.story-ring{width:65px;height:65px;padding:3px;margin:0 auto 6px;border-radius:50%;background:linear-gradient(135deg,var(--o),var(--g));}
+.story-ring div{width:100%;height:100%;border-radius:50%;border:3px solid white;background:#e7f2eb;display:grid;place-items:center;font-size:26px;overflow:hidden}
+.story-ring img{width:100%;height:100%;object-fit:cover}
+.composer{background:#fff;padding:13px 14px;border-bottom:7px solid var(--bg)}
+.composer-top{display:flex;gap:10px;align-items:center}
+.avatar{width:42px;height:42px;flex:none;border-radius:50%;background:#e5f2e9;color:var(--g);display:grid;place-items:center;font-size:21px;font-weight:900;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.fake-input{border:1px solid var(--line);border-radius:22px;padding:11px 14px;color:#77827b;font-size:14px;flex:1;text-align:left;background:#fff}
+.composer-tools{display:flex;justify-content:space-around;border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.composer-tools button{border:0;background:none;color:#53665a;font-weight:700;font-size:12px}.composer-tools b{font-size:17px;margin-right:4px}
+.post{background:#fff;margin:0 0 8px;padding:14px}
+.post-head{display:flex;align-items:center;gap:10px}.post-author{flex:1;min-width:0}.post-author strong{font-size:14px}.post-author small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.verified{color:var(--g);font-size:10px;font-weight:800;margin-left:4px}
+.more{border:0;background:none;font-size:20px;color:#7c8880}
+.post-text{font-size:14px;line-height:1.5;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.post-image{width:calc(100% + 28px);margin:0 -14px;max-height:430px;object-fit:cover;display:block;animation:photoIn .4s ease}
+@keyframes photoIn{from{opacity:.5;transform:scale(.985)}to{opacity:1;transform:none}}
+.post-stats{display:flex;justify-content:space-between;color:#7b867f;font-size:11px;padding:10px 1px;border-bottom:1px solid var(--line)}
+.post-actions{display:flex;gap:3px;padding-top:7px}.post-actions button{flex:1;border:0;background:none;color:#647168;padding:9px 2px;border-radius:8px;font-weight:700;font-size:12px}.post-actions button.liked{color:#e35b56;background:#fff1f0;animation:likePop .3s}
+@keyframes likePop{50%{transform:scale(1.13)}}
+.comment-list{margin-top:8px}.comment{background:#f0f3f1;border-radius:13px;padding:9px 11px;margin:6px 0;font-size:12px}.comment b{display:block;margin-bottom:3px}
+.comment-form{display:flex;gap:7px;margin-top:9px}.comment-form input{min-width:0;flex:1;border:0;border-radius:20px;background:#f0f3f1;padding:10px 13px;outline:0;font-size:12px}.comment-form button{border:0;background:var(--g);color:white;border-radius:20px;padding:0 14px;font-weight:800}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom));display:none;justify-content:center}
+.bottom-inner{width:100%;max-width:720px;display:flex}.bottom-nav button{flex:1;border:0;background:none;color:#7d8981;padding:6px 1px 4px;font-size:10px;font-weight:700}.bottom-nav button span{display:block;font-size:20px;margin-bottom:3px}.bottom-nav button.active{color:var(--g);position:relative}.bottom-nav button.active:before{content:"";position:absolute;top:-5px;left:23%;right:23%;height:3px;border-radius:4px;background:var(--g)}
+.panel{background:#fff;margin:12px;border-radius:17px;padding:16px;box-shadow:var(--shadow)}.panel h2{font-size:18px;margin:0 0 13px}
+.field{margin:11px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px;color:#47574d}.field input,.field select,.field textarea{width:100%;padding:12px 13px;border:1px solid #dce6df;border-radius:11px;background:#fbfdfb;outline:0;font-size:14px}.field textarea{min-height:85px;resize:vertical}
+.notice{background:#fff7e9;border:1px solid #f4dfbf;color:#79551e;padding:11px;border-radius:12px;font-size:12px;line-height:1.5;margin:10px 0}
+.artisan-row{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.artisan-row:last-child{border:0}.artisan-row .info{flex:1}.artisan-row strong{font-size:13px}.artisan-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.toast{position:fixed;z-index:80;bottom:90px;left:50%;transform:translateX(-50%);background:#17231c;color:#fff;border-radius:22px;padding:11px 16px;font-size:12px;display:none;max-width:90%;box-shadow:var(--shadow)}.toast.show{display:block;animation:screenIn .2s}
+.hidden{display:none!important}
+@media(min-width:600px){.post{border-radius:14px;margin:10px 12px}.composer{margin:10px 12px;border-radius:14px}.stories-wrap{margin:10px 12px;border-radius:14px;border-bottom:0}.feed-head{padding:14px 20px}}
+</style>
+</head>
+<body>
+<div id="splash"><div class="splash-inner"><div class="s-logo">🔧</div><h1>Bons Artisans Bénin</h1><p>Les bons professionnels, près de chez vous.</p><div class="loader"><i></i></div><small>🇧🇯 LE SAVOIR-FAIRE BÉNINOIS</small></div></div>
+<div class="app">
+<header class="topbar"><div class="brand">Bons Artisans<span>.</span></div><div class="top-actions"><button class="round" onclick="toast('Les notifications seront activées avec Firebase.')">♧<i class="dot"></i></button><button class="round" onclick="show('menu')">☰</button></div></header>
+<main>
+<section id="welcome" class="screen active">
+ <div class="welcome"><div class="welcome-card"><div class="welcome-icon" onclick="show('admin-login')">🔧</div><h1>Bienvenue sur Bons Artisans</h1><p>Découvrez les réalisations des artisans béninois, trouvez un professionnel et échangez directement avec lui.</p><button class="btn" onclick="enterAsClient()">Continuer comme client</button><button class="btn orange" onclick="show('artisan-login')">Je suis artisan</button><p style="font-size:11px;margin:8px 0 0">Les clients n'ont pas besoin de créer un compte.</p></div></div>
+</section>
+<section id="feed" class="screen">
+ <div class="feed-head"><div class="search">🔍 <input id="search" placeholder="Rechercher un artisan ou un métier…" oninput="renderFeed()"></div><div class="quick-actions"><button onclick="show('directory')">🧰 Trouver un artisan</button><button onclick="show('artisan-login')">＋ Espace artisan</button></div></div>
+ <div class="stories-wrap"><div class="stories" id="stories"></div></div>
+ <div class="composer"><div class="composer-top"><div class="avatar">🇧🇯</div><button class="fake-input" onclick="show('artisan-login')">Une réalisation à partager ?</button></div><div class="composer-tools"><button onclick="show('directory')"><b>🧰</b> Métiers</button><button onclick="show('artisan-login')"><b>📷</b> Photo</button><button onclick="show('artisan-login')"><b>✍️</b> Publier</button></div></div>
+ <div id="feed-posts"></div>
+</section>
+<section id="directory" class="screen"><div class="panel"><h2>🔎 Trouver un artisan</h2><div class="field"><label>Métier, nom ou localité</label><input id="dir-search" placeholder="Ex. plombier à Calavi" oninput="renderDirectory()"></div><div id="directory-list"></div></div></section>
+<section id="artisan-login" class="screen"><div class="panel"><h2>👷 Espace artisan</h2><p style="font-size:13px;color:#718078">Connectez-vous pour gérer votre profil et publier vos réalisations.</p><div class="field"><label>Téléphone</label><input id="login-phone" type="tel" placeholder="Votre numéro"></div><div class="field"><label>Mot de passe</label><input id="login-pass" type="password" placeholder="Votre mot de passe"></div><button class="btn" onclick="loginArtisan()">Se connecter</button><button class="btn orange" style="margin-top:10px" onclick="show('register')">Créer un compte artisan</button><div class="notice">Les clients peuvent consulter le fil et l'annuaire sans compte.</div></div></section>
+<section id="register" class="screen"><div class="panel"><h2>Créer un compte artisan</h2><div class="notice">Un diplôme ou une attestation professionnelle est obligatoire. Votre profil sera visible après validation.</div>
+<div class="field"><label>Nom complet *</label><input id="r-name"></div><div class="field"><label>Téléphone WhatsApp *</label><input id="r-phone" type="tel"></div><div class="field"><label>Mot de passe (8 caractères minimum) *</label><input id="r-pass" type="password"></div><div class="field"><label>Métier *</label><select id="r-job"><option value="">Choisir</option></select></div><div class="field"><label>Ville *</label><input id="r-city"></div><div class="field"><label>Quartier *</label><input id="r-area"></div><div class="field"><label>Présentation *</label><textarea id="r-bio"></textarea></div><div class="field"><label>Photo de profil</label><input id="r-photo" type="file" accept="image/*"></div><div class="field"><label>Photo/PDF du diplôme ou attestation *</label><input id="r-diploma" type="file" accept="image/*,.pdf,application/pdf"></div><button class="btn" onclick="register()">Envoyer ma demande</button></div></section>
+<section id="artisan-space" class="screen"><div class="panel"><h2>Mon espace professionnel</h2><div id="artisan-status"></div><div id="publish-area" class="hidden"><div class="field"><label>Décrivez votre réalisation</label><textarea id="p-text"></textarea></div><div class="field"><label>Photo de la réalisation</label><input id="p-photo" type="file" accept="image/*"></div><button class="btn" onclick="publish()">Publier sur le fil</button></div><button class="btn soft" style="margin-top:12px" onclick="logout()">Se déconnecter</button></div></section>
+<section id="menu" class="screen"><div class="panel"><h2>Menu</h2><button class="btn soft" onclick="show('feed')">🏠 Fil d'actualité</button><button class="btn soft" style="margin-top:9px" onclick="show('directory')">🧰 Annuaire des artisans</button><button class="btn soft" style="margin-top:9px" onclick="show('artisan-login')">👷 Espace artisan</button><button class="btn soft" style="margin-top:9px" onclick="show('welcome')">↩ Retour à l'accueil</button></div></section>
+<section id="admin-login" class="screen"><div class="panel"><h2>Administration</h2><div class="notice">Connexion de démonstration locale uniquement. À remplacer par une authentification serveur sécurisée avant publication.</div><div class="field"><label>Identifiant</label><input id="admin-user"></div><div class="field"><label>Mot de passe</label><input id="admin-pass" type="password"></div><button class="btn" onclick="adminLogin()">Connexion</button></div></section>
+<section id="admin" class="screen"><div class="panel"><h2>Demandes de vérification</h2><div id="admin-list"></div><button class="btn soft" onclick="show('welcome')">Quitter</button></div></section>
+</main>
+<nav class="bottom-nav" id="nav"><div class="bottom-inner"><button class="active" data-id="feed" onclick="show('feed')"><span>⌂</span>Accueil</button><button data-id="directory" onclick="show('directory')"><span>⌕</span>Artisans</button><button data-id="artisan-login" onclick="show('artisan-login')"><span>＋</span>Publier</button><button data-id="menu" onclick="show('menu')"><span>☰</span>Menu</button></div></nav>
+</div><div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://ufguuaarwolfmujznalq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_kNkbiv36UhvvzpLeBrwpmA_H_0CWv9V";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+</script>
+<script>
+const jobs=['Plombier','Électricien','Menuisier','Maçon','Peintre','Tailleur','Climaticien','Matelassier','Charpentier','Carreleur','Mécanicien','Soudeur','Autre'];
+let artisans=JSON.parse(localStorage.getItem('ba_artisans_v2')||'[]'),posts=JSON.parse(localStorage.getItem('ba_posts_v2')||'[]'),current=null,admin=false;
+const demoPosts=[]
+function save(){localStorage.setItem('ba_artisans_v2',JSON.stringify(artisans));localStorage.setItem('ba_posts_v2',JSON.stringify(posts))}
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.getElementById('nav').style.display=['feed','directory','artisan-login','register','artisan-space','menu'].includes(id)?'flex':'none';document.querySelectorAll('.bottom-inner button').forEach(b=>b.classList.toggle('active',b.dataset.id===id||(id==='register'&&b.dataset.id==='artisan-login')));if(id==='feed')renderFeed();if(id==='directory')renderDirectory();if(id==='artisan-space')renderArtisanSpace();if(id==='admin')renderAdmin();window.scrollTo({top:0,behavior:'smooth'})}
+function enterAsClient(){show('feed')}
+function readFile(f){return new Promise((res,rej)=>{if(!f)return res('');if(f.size>1200000)return rej(Error('Fichier trop volumineux pour cette démonstration (1,2 Mo max).'));let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+function renderStories(){let items=[['Vous','＋'],...jobs.slice(0,8).map((j,i)=>[j,['🚰','⚡','🪚','🧱','🖌️','🧵','❄️','🛏️'][i]])];document.getElementById('stories').innerHTML=items.map((x,i)=>`<div class="story" onclick="${i===0?"show('artisan-login')":`document.getElementById('search').value='${x[0]}';renderFeed()`}"><div class="story-ring"><div>${x[1]}</div></div>${x[0]}</div>`).join('')}
+function renderFeed(){let q=(document.getElementById('search')?.value||'').toLowerCase();let real=artisans.filter(a=>a.status==='approved'&&[a.name,a.job,a.city,a.area].join(' ').toLowerCase().includes(q)).map(a=>({id:a.id,name:a.name,job:a.job,city:a.city,text:a.bio,photo:a.photo,likes:0,comments:[]}));let all=[...posts,...real,...demoPosts].filter(p=>[p.name,p.job,p.city,p.text].join(' ').toLowerCase().includes(q));document.getElementById('feed-posts').innerHTML=all.length?all.map(p=>postHTML(p)).join(''):'<div class="post" style="text-align:center;color:#718078;padding:35px 15px">Aucune publication ne correspond à votre recherche.</div>'}
+function postHTML(p){let photo=p.photo?`<img class="post-image" src="${p.photo}" alt="Réalisation">`:p.emoji?`<div style="height:185px;background:linear-gradient(135deg,#e9f4ec,#fff1df);display:grid;place-items:center;font-size:75px;margin:0 -14px">${p.emoji}</div>`:'';let comments=(p.comments||[]).map(c=>`<div class="comment">${esc(c)}</div>`).join('');return `<article class="post"><div class="post-head"><div class="avatar">${p.photo?`<img src="${p.photo}">`:'🔧'}</div><div class="post-author"><strong>${esc(p.name)} <span class="verified">✓ Vérifié</span></strong><small>${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')} · Publication</small></div><button class="more" onclick="toast('Options de publication')">•••</button></div><div class="post-text">${esc(p.text)}</div>${photo}<div class="post-stats"><span>👍 ${p.likes||0} mentions J’aime</span><span>${(p.comments||[]).length} commentaire(s)</span></div><div class="post-actions"><button id="like-${p.id}" onclick="likePost('${p.id}')">♡ J’aime</button><button onclick="document.getElementById('comment-${p.id}').focus()">▢ Commenter</button><button onclick="sharePost('${p.id}')">↗ Partager</button></div><div class="comment-list" id="comments-${p.id}">${comments}</div><div class="comment-form"><input id="comment-${p.id}" placeholder="Écrire un commentaire…" maxlength="180"><button onclick="commentPost('${p.id}')">Envoyer</button></div></article>`}
+function findPost(id){return posts.find(p=>p.id===id)}
+function likePost(id){let p=findPost(id);if(p){p.likes=(p.likes||0)+1;save();renderFeed();let b=document.getElementById('like-'+id);if(b)b.classList.add('liked')}else toast('Mention J’aime ajoutée (aperçu).')}
+function commentPost(id){let inp=document.getElementById('comment-'+id),v=inp.value.trim();if(!v)return;let p=findPost(id);if(p){p.comments.push('Visiteur : '+v);save();renderFeed()}else{let box=document.getElementById('comments-'+id);box.innerHTML+=`<div class="comment">${esc(v)}</div>`;inp.value='';}toast('Commentaire ajouté.')}
+function sharePost(id){if(navigator.share)navigator.share({title:'Bons Artisans Bénin',text:'Découvre cette réalisation sur Bons Artisans Bénin'}).catch(()=>{});else toast('Partage disponible depuis le menu de votre navigateur.')}
+function renderDirectory(){let q=(document.getElementById('dir-search')?.value||'').toLowerCase();let a=artisans.filter(x=>x.status==='approved'&&[x.name,x.job,x.city,x.area].join(' ').toLowerCase().includes(q));document.getElementById('directory-list').innerHTML=a.length?a.map(x=>`<div class="artisan-row"><div class="avatar">${x.photo?`<img src="${x.photo}">`:'🔧'}</div><div class="info"><strong>${esc(x.name)} <span class="verified">✓ Vérifié</span></strong><small>${esc(x.job)} · ${esc(x.city)} · ${esc(x.area)}</small><small>${esc(x.bio)}</small></div><a href="https://wa.me/${x.phone.replace(/\D/g,'')}" target="_blank" style="color:#087443;font-size:12px;font-weight:bold">WhatsApp</a></div>`).join(''):'<p style="font-size:13px;color:#718078">Les profils validés apparaîtront ici. Essayez une autre recherche.</p>'}
+async function register(){let name=document.getElementById('r-name').value.trim(),phone=document.getElementById('r-phone').value.trim(),pass=document.getElementById('r-pass').value,job=document.getElementById('r-job').value,city=document.getElementById('r-city').value.trim(),area=document.getElementById('r-area').value.trim(),bio=document.getElementById('r-bio').value.trim(),d=document.getElementById('r-diploma').files[0];if(!name||!phone||!pass||!job||!city||!area||!bio||!d)return toast('Remplissez les champs obligatoires et ajoutez votre diplôme.');if(pass.length<8)return toast('Mot de passe : 8 caractères minimum.');if(artisans.some(a=>a.phone===phone))return toast('Ce numéro a déjà un dossier.');try{let photo=await readFile(document.getElementById('r-photo').files[0]),diploma=await readFile(d);artisans.push({id:String(Date.now()),name,phone,pass,job,city,area,bio,photo,diploma,diplomaName:d.name,status:'pending'});save();toast('Demande envoyée. En attente de vérification.');show('artisan-login')}catch(e){toast(e.message)}}
+
+  async function register(){let name=document.getElementById('r-name').value.trim(),phone=document.getElementById('r-phone').value.trim(),pass=document.getElementById('r-pass').value,job=document.getElementById('r-job').value,city=document.getElementById('r-city').value.trim(),area=document.getElementById('r-area').value.trim(),bio=document.getElementById('r-bio').value.trim(),d=document.getElementById('r-diploma').files[0];if(!name||!phone||!pass||!job||!city||!area||!bio||!d)return toast('Remplissez les champs obligatoires et ajoutez votre diplôme.');if(pass.length<8)return toast('Mot de passe : 8 caractères minimum.');if(artisans.some(a=>a.phone===phone))return toast('Ce numéro a déjà un dossier.');try{let photo=await readFile(document.getElementById('r-photo').files[0]),diploma=await readFile(d);artisans.push({id:String(Date.now()),name,phone,pass,job,city,area,bio,photo,diploma,diplomaName:d.name,status:'pending'});save();toast('Demande envoyée. En attente de vérification.');show('artisan-login')}catch(e){toast(e.message)}}
+function loginArtisan(){let phone=document.getElementById('login-phone').value.trim(),pass=document.getElementById('login-pass').value;let a=artisans.find(x=>x.phone===phone&&x.pass===pass);if(!a)return toast('Identifiants incorrects.');current=a.id;show('artisan-space')}
+function renderArtisanSpace(){let a=artisans.find(x=>x.id===current);if(!a)return show('artisan-login');document.getElementById('artisan-status').innerHTML=`<h3>${esc(a.name)}</h3><p>${a.status==='approved'?'🟢 Votre compte est vérifié. Vous pouvez publier.':a.status==='rejected'?'🔴 Votre dossier a été refusé.':'🟠 Votre dossier est en attente de vérification.'}</p>`;document.getElementById('publish-area').classList.toggle('hidden',a.status!=='approved')}
+async function publish(){let a=artisans.find(x=>x.id===current),text=document.getElementById('p-text').value.trim();if(!a||a.status!=='approved')return toast('Votre compte doit être validé.');if(!text)return toast('Écrivez une description.');try{let photo=await readFile(document.getElementById('p-photo').files[0]);posts.unshift({id:String(Date.now()),owner:a.id,name:a.name,job:a.job,city:a.city,text,photo,likes:0,comments:[]});save();document.getElementById('p-text').value='';show('feed');toast('Votre publication est en ligne.')}catch(e){toast(e.message)}}
+function logout(){current=null;show('feed')}
+function adminLogin(){if(document.getElementById('admin-user').value==='admin-demo'&&document.getElementById('admin-pass').value==='CHANGE-ME-1234'){admin=true;show('admin')}else toast('Identifiants de démonstration incorrects.')}
+function renderAdmin(){if(!admin)return;let box=document.getElementById('admin-list');box.innerHTML=artisans.length?artisans.map(a=>`<div class="artisan-row"><div class="info"><b>${esc(a.name)}</b><small>${esc(a.job)} · ${esc(a.city)} · ${esc(a.diplomaName)}</small><small>Statut : ${a.status}</small><button class="btn" style="margin-top:7px" onclick="approve('${a.id}')">Valider le dossier</button><button class="btn orange" style="margin-top:6px" onclick="reject('${a.id}')">Refuser</button></div></div>`).join(''):'Aucun dossier reçu.'}
+function approve(id){let a=artisans.find(x=>x.id===id);if(a){a.status='approved';save();renderAdmin();toast('Artisan validé.')}}function reject(id){let a=artisans.find(x=>x.id===id);if(a){a.status='rejected';save();renderAdmin();toast('Dossier refusé.')}}
+document.getElementById('r-job').innerHTML+='<option>'+jobs.join('</option><option>')+'</option>';
+renderStories();
+setTimeout(()=>{document.getElementById('splash').classList.add('out');setTimeout(()=>document.getElementById('splash').remove(),700)},2600);
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script>
+</body>
+</html>
