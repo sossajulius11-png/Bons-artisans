@@ -82,7 +82,7 @@ main{padding-bottom:12px}
 <header class="topbar"><div class="brand">Bons Artisans<span>.</span></div><div class="top-actions"><button class="round" onclick="toast">♧<i class="dot"></i></button><button class="round" onclick="show('menu')">☰</button></div></header>
 <main>
 <section id="welcome" class="screen active">
- <div class="welcome"><div class="welcome-card"><div class="welcome-icon" onclick="show('admin-login')">🔧</div><h1>Bienvenue sur Bons Artisans</h1><p>Découvrez les réalisations des artisans béninois, trouvez un professionnel et échangez directement avec lui.</p><button class="btn" onclick="enterAsClient()">Continuer comme client</button><button class="btn orange" onclick="show('artisan-login')">Je suis artisan</button><p style="font-size:11px;margin:8px 0 0">Les clients n'ont pas besoin de créer un compte.</p></div></div>
+ <div class="welcome"><div class="welcome-card"><div class="welcome-icon">🔧</div><h1>Bienvenue sur Bons Artisans</h1><p>Découvrez les réalisations des artisans béninois, trouvez un professionnel et échangez directement avec lui.</p><button class="btn" onclick="enterAsClient()">Continuer comme client</button><button class="btn orange" onclick="show('artisan-login')">Je suis artisan</button><p style="font-size:11px;margin:8px 0 0">Les clients n'ont pas besoin de créer un compte.</p></div></div>
 </section>
 <section id="feed" class="screen">
  <div class="feed-head"><div class="search">🔍 <input id="search" placeholder="Rechercher un artisan ou un métier…" oninput="renderFeed()"></div><div class="quick-actions"><button onclick="show('directory')">🧰 Trouver un artisan</button><button onclick="show('artisan-login')">＋ Espace artisan</button></div></div>
@@ -91,13 +91,18 @@ main{padding-bottom:12px}
  <div id="feed-posts"></div>
 </section>
 <section id="directory" class="screen"><div class="panel"><h2>🔎 Trouver un artisan</h2><div class="field"><label>Métier, nom ou localité</label><input id="dir-search" placeholder="Ex. plombier à Calavi" oninput="renderDirectory()"></div><div id="directory-list"></div></div></section>
-<section id="artisan-login" class="screen"><div class="panel"><h2>👷 Espace artisan</h2><p style="font-size:13px;color:#718078">Connectez-vous pour gérer votre profil et publier vos réalisations.</p><div class="field"><label>Téléphone</label><input id="login-phone" type="tel" placeholder="Votre numéro"></div><div class="field"><label>Mot de passe</label><div style="position:relative;width:100%"><input id="login-pass" type="password" placeholder="Votre mot de passe" style="width:100%;padding-right:40px"><button type="button" onclick="var c=document.getElementById('login-pass'); if(c.type==='password'){c.type='text'; this.textContent='🔓';}else{c.type='password'; this.textContent='🔒';}" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px">🔒</button></div></></div><button class="btn" onclick="loginArtisan()">Se connecter</button><button class="btn orange" style="margin-top:10px" onclick="show('register')">Créer un compte artisan</button><div class="notice">Les clients peuvent consulter le fil et l'annuaire sans compte.</div></div></section>
-<section id="register" class="screen"><div class="panel"><h2>Créer un compte artisan</h2><div class="notice">Remplissez vos informations pour créer votre compte artisan.</div>
-<div class="field"><label>Nom complet *</label><input id="r-name"></div><div class="field"><label>Téléphone WhatsApp *</label><input id="r-phone" type="tel"></div><div class="field"><label>Mot de passe (8 caractères minimum) *</label<div style="position:relative"><div style="position:relative;width:100%;display:flex;align-items:center"><div class="field"><label></label><div style="position:relative;width:100%"><input id="r-pass" type="password" style="width:100%;box-sizing:border-box;padding-right:45px"><button type="button" onclick="var p=document.getElementById('r-pass');if(p.type==='password'){p.type='text';this.textContent='🔓'}else{p.type='password';this.textContent='🔒'}"?'text':'password'" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:20px;padding:0;margin:0">🔒</button></div></div></div><div class="field"><label>Métier *</label><select id="r-job"><option value="">Choisir</option></select></div><div class="field"><label>Département *</label><select id="r-dept"><option value="">Choisir ton département</option><option>Alibori</option><option>Atacora</option><option>Atlantique</option><option>Borgou</option><option>Collines</option><option>Couffo</option><option>Donga</option><option>Littoral</option><option>Mono</option><option>Ouémé</option><option>Plateau</option><option>Zou</option></select></div></></><div class="field"><label>Ville *</label><input id="r-city"></div><div class="field"><label>Quartier *</label><input id="r-area"></div><div class="field"><label>Présentation *</label><textarea id="r-bio"></textarea></div></><button class="btn" onclick="register()">s'inscrire</button></div></section>
+<section id="artisan-login" class="screen"><div class="panel"><h2>👷 Espace artisan</h2><p style="font-size:13px;color:#718078">Connectez-vous pour gérer votre profil et publier vos réalisations.</p><div class="field"><label>Téléphone WhatsApp</label><input id="login-phone" type="tel" placeholder="+229XXXXXXXX"></div><div class="field"><label>Mot de passe</label><input id="login-pass" type="password" placeholder="Votre mot de passe"></div><button class="btn" onclick="loginArtisan()">Se connecter</button><button class="btn orange" style="margin-top:10px" onclick="show('register')">Créer un compte artisan</button><div class="notice">Les clients peuvent consulter le fil et l'annuaire sans compte.</div></div></section>
+<section id="register" class="screen"><div class="panel"><h2>Créer un compte artisan</h2><div class="notice">Renseignez vos informations. Votre numéro WhatsApp servira à vous connecter.</div>
+<div class="field"><label>Nom complet *</label><input id="r-name" autocomplete="name" placeholder="Votre nom complet"></div>
+<div class="field"><label>Téléphone WhatsApp *</label><input id="r-phone" type="tel" autocomplete="tel" placeholder="+229XXXXXXXX"></div>
+<div class="field"><label>Mot de passe (8 caractères minimum) *</label><input id="r-pass" type="password" autocomplete="new-password" placeholder="Créer un mot de passe"></div>
+<div class="field"><label>Métier *</label><select id="r-job"><option value="">Choisir votre métier</option></select></div>
+<div class="field"><label>Ville *</label><input id="r-city" placeholder="Ex. Cotonou"></div>
+<button class="btn" onclick="register()">S'inscrire</button></div></section>
 <section id="artisan-space" class="screen"><div class="panel"><h2>Mon espace professionnel</h2><div id="artisan-status"></div><div id="publish-area" class="hidden"><div class="field"><label>Décrivez votre réalisation</label><textarea id="p-text"></textarea></div><div class="field"><label>Photo de la réalisation</label><input id="p-photo" type="file" accept="image/*"></div><button class="btn" onclick="publish()">Publier sur le fil</button></div><button class="btn soft" style="margin-top:12px" onclick="logout()">Se déconnecter</button></div></section>
 <section id="menu" class="screen"><div class="panel"><h2>Menu</h2><button class="btn soft" onclick="show('feed')">🏠 Fil d'actualité</button><button class="btn soft" style="margin-top:9px" onclick="show('directory')">🧰 Annuaire des artisans</button><button class="btn soft" style="margin-top:9px" onclick="show('artisan-login')">👷 Espace artisan</button><button class="btn soft" style="margin-top:9px" onclick="show('welcome')">↩ Retour à l'accueil</button></div></section>
-<section id="admin-login" class="screen"><div class="panel"><h2>Administration</h2><div class="notice">Connexion de démonstration locale uniquement. À remplacer par une authentification serveur sécurisée avant publication.</div><div class="field"><label>Identifiant</label><input id="admin-user"></div><div class="field"><label>Mot de passe</label><input id="admin-pass" type="password"></div><button class="btn" onclick="adminLogin()">Connexion</button></div></section>
-<section id="admin" class="screen"><div class="panel"><h2>Demandes de vérification</h2><div id="admin-list"></div><button class="btn soft" onclick="show('welcome')">Quitter</button></div></section>
+
+
 </main>
 <nav class="bottom-nav" id="nav"><div class="bottom-inner"><button class="active" data-id="feed" onclick="show('feed')"><span>⌂</span>Accueil</button><button data-id="directory" onclick="show('directory')"><span>⌕</span>Artisans</button><button data-id="artisan-login" onclick="show('artisan-login')"><span>＋</span>Publier</button><button data-id="menu" onclick="show('menu')"><span>☰</span>Menu</button></div></nav>
 </div><div class="toast" id="toast"></div>
@@ -105,39 +110,166 @@ main{padding-bottom:12px}
 <script>
 const SUPABASE_URL = "https://ufguuaarwolfmujznalq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_kNkbiv36UhvvzpLeBrwpmA_H_0CWv9V";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-</script>
-<script>
-const jobs=['Plombier','Électricien','Menuisier','Maçon','Peintre','Tailleur','Climaticien','Matelassier','Charpentier','Carreleur','Mécanicien','Soudeur','Autre'];
-let artisans=JSON.parse(localStorage.getItem('ba_artisans_v2')||'[]'),posts=JSON.parse(localStorage.getItem('ba_posts_v2')||'[]'),current=null,admin=false;
-const demoPosts=[]
-function save(){localStorage.setItem('ba_artisans_v2',JSON.stringify(artisans));localStorage.setItem('ba_posts_v2',JSON.stringify(posts))}
-function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)}
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.getElementById('nav').style.display=['feed','directory','artisan-login','register','artisan-space','menu'].includes(id)?'flex':'none';document.querySelectorAll('.bottom-inner button').forEach(b=>b.classList.toggle('active',b.dataset.id===id||(id==='register'&&b.dataset.id==='artisan-login')));if(id==='feed')renderFeed();if(id==='directory')renderDirectory();if(id==='artisan-space')renderArtisanSpace();if(id==='admin')renderAdmin();window.scrollTo({top:0,behavior:'smooth'})}
-function enterAsClient(){show('feed')}
-function readFile(f){return new Promise((res,rej)=>{if(!f)return res('');if(f.size>1200000)return rej(Error('Fichier trop volumineux pour cette démonstration (1,2 Mo max).'));let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
-function renderStories(){let items=[['Vous','＋'],...jobs.slice(0,8).map((j,i)=>[j,['🚰','⚡','🪚','🧱','🖌️','🧵','❄️','🛏️'][i]])];document.getElementById('stories').innerHTML=items.map((x,i)=>`<div class="story" onclick="${i===0?"show('artisan-login')":`document.getElementById('search').value='${x[0]}';renderFeed()`}"><div class="story-ring"><div>${x[1]}</div></div>${x[0]}</div>`).join('')}
-function renderFeed(){let q=(document.getElementById('search')?.value||'').toLowerCase();let real=artisans.filter(a=>a.status==='approved'&&[a.name,a.job,a.city,a.area].join(' ').toLowerCase().includes(q)).map(a=>({id:a.id,name:a.name,job:a.job,city:a.city,text:a.bio,photo:a.photo,likes:0,comments:[]}));let all=[...posts,...real,...demoPosts].filter(p=>[p.name,p.job,p.city,p.text].join(' ').toLowerCase().includes(q));document.getElementById('feed-posts').innerHTML=all.length?all.map(p=>postHTML(p)).join(''):'<div class="post" style="text-align:center;color:#718078;padding:35px 15px">Aucune publication ne correspond à votre recherche.</div>'}
-function postHTML(p){let photo=p.photo?`<img class="post-image" src="${p.photo}" alt="Réalisation">`:p.emoji?`<div style="height:185px;background:linear-gradient(135deg,#e9f4ec,#fff1df);display:grid;place-items:center;font-size:75px;margin:0 -14px">${p.emoji}</div>`:'';let comments=(p.comments||[]).map(c=>`<div class="comment">${esc(c)}</div>`).join('');return `<article class="post"><div class="post-head"><div class="avatar">${p.photo?`<img src="${p.photo}">`:'🔧'}</div><div class="post-author"><strong>${esc(p.name)} <span class="verified">✓ Vérifié</span></strong><small>${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')} · Publication</small></div><button class="more" onclick="toast('Options de publication')">•••</button></div><div class="post-text">${esc(p.text)}</div>${photo}<div class="post-stats"><span>👍 ${p.likes||0} mentions J’aime</span><span>${(p.comments||[]).length} commentaire(s)</span></div><div class="post-actions"><button id="like-${p.id}" onclick="likePost('${p.id}')">♡ J’aime</button><button onclick="document.getElementById('comment-${p.id}').focus()">▢ Commenter</button><button onclick="sharePost('${p.id}')">↗ Partager</button></div><div class="comment-list" id="comments-${p.id}">${comments}</div><div class="comment-form"><input id="comment-${p.id}" placeholder="Écrire un commentaire…" maxlength="180"><button onclick="commentPost('${p.id}')">Envoyer</button></div></article>`}
-function findPost(id){return posts.find(p=>p.id===id)}
-function likePost(id){let p=findPost(id);if(p){p.likes=(p.likes||0)+1;save();renderFeed();let b=document.getElementById('like-'+id);if(b)b.classList.add('liked')}else toast('Mention J’aime ajoutée (aperçu).')}
-function commentPost(id){let inp=document.getElementById('comment-'+id),v=inp.value.trim();if(!v)return;let p=findPost(id);if(p){p.comments.push('Visiteur : '+v);save();renderFeed()}else{let box=document.getElementById('comments-'+id);box.innerHTML+=`<div class="comment">${esc(v)}</div>`;inp.value='';}toast('Commentaire ajouté.')}
-function sharePost(id){if(navigator.share)navigator.share({title:'Bons Artisans Bénin',text:'Découvre cette réalisation sur Bons Artisans Bénin'}).catch(()=>{});else toast('Partage disponible depuis le menu de votre navigateur.')}
-function renderDirectory(){let q=(document.getElementById('dir-search')?.value||'').toLowerCase();let a=artisans.filter(x=>x.status==='approved'&&[x.name,x.job,x.city,x.area].join(' ').toLowerCase().includes(q));document.getElementById('directory-list').innerHTML=a.length?a.map(x=>`<div class="artisan-row"><div class="avatar">${x.photo?`<img src="${x.photo}">`:'🔧'}</div><div class="info"><strong>${esc(x.name)} <span class="verified">✓ Vérifié</span></strong><small>${esc(x.job)} · ${esc(x.city)} · ${esc(x.area)}</small><small>${esc(x.bio)}</small></div><a href="https://wa.me/${x.phone.replace(/\D/g,'')}" target="_blank" style="color:#087443;font-size:12px;font-weight:bold">WhatsApp</a></div>`).join(''):'<p style="font-size:13px;color:#718078">Les profils validés apparaîtront ici. Essayez une autre recherche.</p>'}
-async function register(){let name=document.getElementById('r-name').value.trim(),phone=document.getElementById('r-phone').value.trim(),pass=document.getElementById('r-pass').value,job=document.getElementById('r-job').value,city=document.getElementById('r-city').value.trim(),area=document.getElementById('r-area').value.trim(),bio=document.getElementById('r-bio').value.trim(),d=document.getElementById('r-diploma').files[0];if(!name||!phone||!pass||!job||!city||!area||!bio||!d)return toast('Remplissez les champs obligatoires et ajoutez votre diplôme.');if(pass.length<8)return toast('Mot de passe : 8 caractères minimum.');if(artisans.some(a=>a.phone===phone))return toast('Ce numéro a déjà un dossier.');try{let photo=await readFile(document.getElementById('r-photo').files[0]),diploma=await readFile(d);artisans.push({id:String(Date.now()),name,phone,pass,job,city,area,bio,photo,diploma,diplomaName:d.name,status:'pending'});save();toast('Demande envoyée. En attente de vérification.');show('artisan-login')}catch(e){toast(e.message)}}
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  async function register(){let name=document.getElementById('r-name').value.trim(),phone=document.getElementById('r-phone').value.trim(),pass=document.getElementById('r-pass').value,job=document.getElementById('r-job').value,city=document.getElementById('r-city').value.trim(),area=document.getElementById('r-area').value.trim(),bio=document.getElementById('r-bio').value.trim(),d=document.getElementById('r-diploma').files[0];if(!name||!phone||!pass||!job||!city||!area||!bio||!d)return toast('Remplissez les champs obligatoires et ajoutez votre diplôme.');if(pass.length<8)return toast('Mot de passe : 8 caractères minimum.');if(artisans.some(a=>a.phone===phone))return toast('Ce numéro a déjà un dossier.');try{let photo=await readFile(document.getElementById('r-photo').files[0]),diploma=await readFile(d);artisans.push({id:String(Date.now()),name,phone,pass,job,city,area,bio,photo,diploma,diplomaName:d.name,status:'pending'});save();toast('Demande envoyée. En attente de vérification.');show('artisan-login')}catch(e){toast(e.message)}}
-function loginArtisan(){let phone=document.getElementById('login-phone').value.trim(),pass=document.getElementById('login-pass').value;let a=artisans.find(x=>x.phone===phone&&x.pass===pass);if(!a)return toast('Identifiants incorrects.');current=a.id;show('artisan-space')}
-function renderArtisanSpace(){let a=artisans.find(x=>x.id===current);if(!a)return show('artisan-login');document.getElementById('artisan-status').innerHTML=`<h3>${esc(a.name)}</h3><p>${a.status==='approved'?'🟢 Votre compte est vérifié. Vous pouvez publier.':a.status==='rejected'?'🔴 Votre dossier a été refusé.':'🟠 Votre dossier est en attente de vérification.'}</p>`;document.getElementById('publish-area').classList.toggle('hidden',a.status!=='approved')}
-async function publish(){let a=artisans.find(x=>x.id===current),text=document.getElementById('p-text').value.trim();if(!a||a.status!=='approved')return toast('Votre compte doit être validé.');if(!text)return toast('Écrivez une description.');try{let photo=await readFile(document.getElementById('p-photo').files[0]);posts.unshift({id:String(Date.now()),owner:a.id,name:a.name,job:a.job,city:a.city,text,photo,likes:0,comments:[]});save();document.getElementById('p-text').value='';show('feed');toast('Votre publication est en ligne.')}catch(e){toast(e.message)}}
-function logout(){current=null;show('feed')}
-function adminLogin(){if(document.getElementById('admin-user').value==='admin-demo'&&document.getElementById('admin-pass').value==='CHANGE-ME-1234'){admin=true;show('admin')}else toast('Identifiants de démonstration incorrects.')}
-function renderAdmin(){if(!admin)return;let box=document.getElementById('admin-list');box.innerHTML=artisans.length?artisans.map(a=>`<div class="artisan-row"><div class="info"><b>${esc(a.name)}</b><small>${esc(a.job)} · ${esc(a.city)} · ${esc(a.diplomaName)}</small><small>Statut : ${a.status}</small><button class="btn" style="margin-top:7px" onclick="approve('${a.id}')">Valider le dossier</button><button class="btn orange" style="margin-top:6px" onclick="reject('${a.id}')">Refuser</button></div></div>`).join(''):'Aucun dossier reçu.'}
-function approve(id){let a=artisans.find(x=>x.id===id);if(a){a.status='approved';save();renderAdmin();toast('Artisan validé.')}}function reject(id){let a=artisans.find(x=>x.id===id);if(a){a.status='rejected';save();renderAdmin();toast('Dossier refusé.')}}
+const jobs=['Plombier','Électricien','Menuisier','Maçon','Peintre','Tailleur','Climaticien','Matelassier','Charpentier','Carreleur','Mécanicien','Soudeur','Autre'];
+let artisans=[], posts=JSON.parse(localStorage.getItem('ba_posts_v2')||'[]'), current=null;
+
+function savePosts(){localStorage.setItem('ba_posts_v2',JSON.stringify(posts))}
+function toast(message){
+  const t=document.getElementById('toast');
+  t.textContent=message; t.classList.add('show');
+  clearTimeout(window.baToastTimer);
+  window.baToastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+function esc(value){return String(value||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function normalizePhone(value){
+  let digits=String(value||'').replace(/\D/g,'');
+  if(digits.startsWith('00')) digits=digits.slice(2);
+  if(digits.startsWith('229')) return '+'+digits;
+  if(digits.length===8) return '+229'+digits;
+  return digits ? '+'+digits : '';
+}
+function show(id){
+  document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));
+  document.getElementById('nav').style.display=['feed','directory','artisan-login','register','artisan-space','menu'].includes(id)?'flex':'none';
+  document.querySelectorAll('.bottom-inner button').forEach(btn=>btn.classList.toggle('active',btn.dataset.id===id||(id==='register'&&btn.dataset.id==='artisan-login')));
+  if(id==='feed') renderFeed();
+  if(id==='directory') renderDirectory();
+  if(id==='artisan-space') renderArtisanSpace();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function enterAsClient(){show('feed')}
+function readFile(file){
+  return new Promise((resolve,reject)=>{
+    if(!file) return resolve('');
+    if(file.size>1200000) return reject(Error('La photo doit faire moins de 1,2 Mo.'));
+    const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=reject; reader.readAsDataURL(file);
+  });
+}
+function renderStories(){
+  const items=[['Vous','＋'],...jobs.slice(0,8).map((job,i)=>[job,['🚰','⚡','🪚','🧱','🖌️','🧵','❄️','🛏️'][i]])];
+  document.getElementById('stories').innerHTML=items.map((item,i)=>`<div class="story" onclick="${i===0?"show('artisan-login')":`document.getElementById('search').value='${item[0]}';renderFeed()`}"><div class="story-ring"><div>${item[1]}</div></div>${esc(item[0])}</div>`).join('');
+}
+function toCard(a){
+  return {id:a.telephone,name:a.nom,phone:a.telephone,job:a.metier,city:a.ville,area:'',bio:'',photo:'',likes:0,comments:[]};
+}
+async function loadArtisans(){
+  const {data,error}=await supabaseClient.from('utilisateurs').select('nom,telephone,metier,ville').order('nom');
+  if(error){console.error(error);toast('Impossible de charger les artisans. Vérifiez les réglages Supabase.');return}
+  artisans=(data||[]).map(toCard);
+  renderFeed(); renderDirectory();
+}
+function renderFeed(){
+  const q=(document.getElementById('search')?.value||'').toLowerCase().trim();
+  const real=artisans.filter(a=>[a.name,a.job,a.city].join(' ').toLowerCase().includes(q));
+  const all=[...posts,...real].filter(p=>[p.name,p.job,p.city,p.text].join(' ').toLowerCase().includes(q));
+  document.getElementById('feed-posts').innerHTML=all.length?all.map(postHTML).join(''):'<div class="post" style="text-align:center;color:#718078;padding:35px 15px">Aucune publication ne correspond à votre recherche.</div>';
+}
+function postHTML(p){
+  const photo=p.photo?`<img class="post-image" src="${p.photo}" alt="Réalisation">`:'';
+  const comments=(p.comments||[]).map(c=>`<div class="comment">${esc(c)}</div>`).join('');
+  return `<article class="post"><div class="post-head"><div class="avatar">🔧</div><div class="post-author"><strong>${esc(p.name)}</strong><small>${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')}</small></div><button class="more" onclick="toast('Options de publication')">•••</button></div><div class="post-text">${esc(p.text||'')}</div>${photo}<div class="post-stats"><span>👍 ${p.likes||0} mentions J’aime</span><span>${(p.comments||[]).length} commentaire(s)</span></div><div class="post-actions"><button id="like-${esc(p.id)}" onclick="likePost('${esc(p.id)}')">♡ J’aime</button><button onclick="document.getElementById('comment-${esc(p.id)}').focus()">▢ Commenter</button><button onclick="sharePost()">↗ Partager</button></div><div class="comment-list" id="comments-${esc(p.id)}">${comments}</div><div class="comment-form"><input id="comment-${esc(p.id)}" placeholder="Écrire un commentaire…" maxlength="180"><button onclick="commentPost('${esc(p.id)}')">Envoyer</button></div></article>`;
+}
+function findPost(id){return posts.find(p=>String(p.id)===String(id))}
+function likePost(id){const p=findPost(id);if(p){p.likes=(p.likes||0)+1;savePosts();renderFeed()}else toast('Merci pour votre réaction.')}
+function commentPost(id){
+  const input=document.getElementById('comment-'+id),value=input.value.trim();if(!value)return;
+  const p=findPost(id);if(p){p.comments=p.comments||[];p.comments.push('Visiteur : '+value);savePosts();renderFeed()}
+  else{const box=document.getElementById('comments-'+id);box.innerHTML+=`<div class="comment">${esc(value)}</div>`;input.value=''}
+  toast('Commentaire ajouté.');
+}
+function sharePost(){
+  if(navigator.share) navigator.share({title:'Bons Artisans Bénin',text:'Découvre Bons Artisans Bénin'}).catch(()=>{});
+  else toast('Utilisez le menu de votre navigateur pour partager.');
+}
+function renderDirectory(){
+  const q=(document.getElementById('dir-search')?.value||'').toLowerCase().trim();
+  const list=artisans.filter(a=>[a.name,a.job,a.city].join(' ').toLowerCase().includes(q));
+  document.getElementById('directory-list').innerHTML=list.length?list.map(a=>`<div class="artisan-row"><div class="avatar">🔧</div><div class="info"><strong>${esc(a.name)}</strong><small>${esc(a.job)} · ${esc(a.city)}</small></div><a href="https://wa.me/${String(a.phone).replace(/\D/g,'')}" target="_blank" rel="noopener" style="color:#087443;font-size:12px;font-weight:bold">WhatsApp</a></div>`).join(''):'<p style="font-size:13px;color:#718078">Aucun artisan trouvé pour le moment.</p>';
+}
+async function register(){
+  const name=document.getElementById('r-name').value.trim();
+  const phone=normalizePhone(document.getElementById('r-phone').value);
+  const password=document.getElementById('r-pass').value;
+  const job=document.getElementById('r-job').value;
+  const city=document.getElementById('r-city').value.trim();
+  if(!name||!phone||!password||!job||!city)return toast('Remplissez tous les champs.');
+  if(password.length<8)return toast('Le mot de passe doit contenir au moins 8 caractères.');
+  const button=document.querySelector('#register .btn');button.disabled=true;button.textContent='Inscription…';
+  try{
+    const {data,error}=await supabaseClient.auth.signUp({
+      phone,password,
+      options:{data:{nom:name,metier:job,ville:city}}
+    });
+    if(error) throw error;
+    if(data.session){
+      const {error:profileError}=await supabaseClient.from('utilisateurs').upsert(
+        {nom:name,telephone:phone,metier:job,ville:city},
+        {onConflict:'telephone'}
+      );
+      if(profileError) throw profileError;
+      current={id:phone,name,phone,job,city};
+      await loadArtisans();toast('Compte créé avec succès.');show('artisan-space');
+    }else{
+      toast('Inscription reçue. Confirmez votre numéro par SMS, puis connectez-vous.');
+      show('artisan-login');
+    }
+  }catch(error){console.error(error);toast(error.message||'Échec de l’inscription.')}
+  finally{button.disabled=false;button.textContent='S’inscrire'}
+}
+async function loginArtisan(){
+  const phone=normalizePhone(document.getElementById('login-phone').value);
+  const password=document.getElementById('login-pass').value;
+  if(!phone||!password)return toast('Saisissez votre téléphone et votre mot de passe.');
+  const button=document.querySelector('#artisan-login .btn');button.disabled=true;button.textContent='Connexion…';
+  try{
+    const {data,error}=await supabaseClient.auth.signInWithPassword({phone,password});
+    if(error) throw error;
+    let {data:profile,error:profileError}=await supabaseClient.from('utilisateurs').select('nom,telephone,metier,ville').eq('telephone',phone).maybeSingle();
+    if(profileError) throw profileError;
+    if(!profile){
+      const meta=data.user.user_metadata||{};
+      const newProfile={nom:meta.nom||'Artisan',telephone:phone,metier:meta.metier||'Autre',ville:meta.ville||'Bénin'};
+      const result=await supabaseClient.from('utilisateurs').upsert(newProfile,{onConflict:'telephone'}).select().single();
+      if(result.error) throw result.error;
+      profile=result.data;
+    }
+    current=toCard(profile);await loadArtisans();show('artisan-space');toast('Connexion réussie.');
+  }catch(error){console.error(error);toast(error.message||'Connexion impossible.')}
+  finally{button.disabled=false;button.textContent='Se connecter'}
+}
+function renderArtisanSpace(){
+  if(!current)return show('artisan-login');
+  const profile=artisans.find(a=>a.phone===current.phone)||current;
+  document.getElementById('artisan-status').innerHTML=`<h3>${esc(profile.name)}</h3><p>Votre espace professionnel est prêt.</p>`;
+  document.getElementById('publish-area').classList.remove('hidden');
+}
+async function publish(){
+  const text=document.getElementById('p-text').value.trim();if(!current)return show('artisan-login');
+  if(!text)return toast('Écrivez une description.');
+  try{
+    const photo=await readFile(document.getElementById('p-photo').files[0]);
+    posts.unshift({id:String(Date.now()),name:current.name,job:current.job,city:current.city,text,photo,likes:0,comments:[]});
+    savePosts();document.getElementById('p-text').value='';document.getElementById('p-photo').value='';
+    show('feed');toast('Publication ajoutée sur cet appareil.');
+  }catch(error){toast(error.message)}
+}
+async function logout(){
+  await supabaseClient.auth.signOut();current=null;show('feed');toast('Déconnexion effectuée.');
+}
 document.getElementById('r-job').innerHTML+='<option>'+jobs.join('</option><option>')+'</option>';
 renderStories();
-setTimeout(()=>{document.getElementById('splash').classList.add('out');setTimeout(()=>document.getElementById('splash').remove(),700)},2600);
+loadArtisans();
+supabaseClient.auth.getSession().then(({data})=>{
+  const user=data.session?.user;
+  if(user?.phone){
+    supabaseClient.from('utilisateurs').select('nom,telephone,metier,ville').eq('telephone',user.phone).maybeSingle().then(({data:profile})=>{
+      if(profile){current=toCard(profile);renderArtisanSpace()}
+    });
+  }
+});
+setTimeout(()=>{const splash=document.getElementById('splash');if(splash){splash.classList.add('out');setTimeout(()=>splash.remove(),700)}},2200);
 </script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js')}</script>
 </body>
