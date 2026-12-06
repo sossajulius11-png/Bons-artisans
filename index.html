@@ -72,6 +72,13 @@ main{padding-bottom:12px}
 .notice{background:#fff7e9;border:1px solid #f4dfbf;color:#79551e;padding:11px;border-radius:12px;font-size:12px;line-height:1.5;margin:10px 0}
 .artisan-row{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.artisan-row:last-child{border:0}.artisan-row .info{flex:1}.artisan-row strong{font-size:13px}.artisan-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
 .toast{position:fixed;z-index:80;bottom:90px;left:50%;transform:translateX(-50%);background:#17231c;color:#fff;border-radius:22px;padding:11px 16px;font-size:12px;display:none;max-width:90%;box-shadow:var(--shadow)}.toast.show{display:block;animation:screenIn .2s}
+.profile-cover{height:105px;background:linear-gradient(130deg,var(--g),#0b9a5b,var(--o));border-radius:15px 15px 0 0;margin:-16px -16px 0}
+.profile-head{display:flex;align-items:flex-end;gap:12px;margin-top:-28px;position:relative}
+.profile-head .avatar{width:76px;height:76px;border:4px solid #fff;font-size:30px}
+.profile-name{font-size:18px;font-weight:900}
+.profile-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.author-link{border:0;background:none;padding:0;color:var(--ink);font-weight:800;text-align:left}
+.author-link:active{color:var(--g)}
 .hidden{display:none!important}
 @media(min-width:600px){.post{border-radius:14px;margin:10px 12px}.composer{margin:10px 12px;border-radius:14px}.stories-wrap{margin:10px 12px;border-radius:14px;border-bottom:0}.feed-head{padding:14px 20px}}
 </style>
@@ -98,6 +105,10 @@ main{padding-bottom:12px}
 <div class="field"><label>Ville *</label><input id="r-city" placeholder="Ex. Cotonou"></div>
 <button class="btn" onclick="register()">S'inscrire</button></div></section>
 <section id="artisan-space" class="screen"><div class="panel"><h2>Mon espace professionnel</h2><div id="artisan-status"></div><div id="publish-area" class="hidden"><div class="field"><label>Décrivez votre réalisation</label><textarea id="p-text"></textarea></div><div class="field"><label>Photo de la réalisation</label><input id="p-photo" type="file" accept="image/*"></div><button class="btn" onclick="publish()">Publier sur le fil</button></div><button class="btn soft" style="margin-top:12px" onclick="logout()">Se déconnecter</button></div></section>
+<section id="profile" class="screen">
+ <div class="panel" id="profile-content"></div>
+ <div id="profile-posts"></div>
+</section>
 <section id="menu" class="screen"><div class="panel"><h2>Menu</h2><button class="btn soft" onclick="show('feed')">🏠 Fil d'actualité</button><button class="btn soft" style="margin-top:9px" onclick="show('directory')">🧰 Annuaire des artisans</button><button class="btn soft" style="margin-top:9px" onclick="show('artisan-login')">👷 Espace artisan</button><button class="btn soft" style="margin-top:9px" onclick="show('welcome')">↩ Retour à l'accueil</button></div></section>
 
 
@@ -113,7 +124,21 @@ const supabaseClient = (window.supabase && typeof window.supabase.createClient==
   : null;
 
 const jobs=['Plombier','Électricien','Menuisier','Maçon','Peintre','Tailleur','Climaticien','Matelassier','Charpentier','Carreleur','Mécanicien','Soudeur','Autre'];
-let artisans=[], posts=[], current=null;
+let artisans=[], posts=[], current=null, viewedProfile=null;
+let likedPosts=[];
+try { likedPosts=JSON.parse(localStorage.getItem('ba_liked_posts_v1')||'[]'); if(!Array.isArray(likedPosts)) likedPosts=[]; }
+catch(e) { likedPosts=[]; }
+function saveLikedPosts(){localStorage.setItem('ba_liked_posts_v1',JSON.stringify(likedPosts))}
+function saveSession(){
+  if(current) localStorage.setItem('ba_current_artisan_v1',JSON.stringify(current));
+  else localStorage.removeItem('ba_current_artisan_v1');
+}
+function restoreSession(){
+  try {
+    const saved=JSON.parse(localStorage.getItem('ba_current_artisan_v1')||'null');
+    if(saved && saved.phone) current=saved;
+  } catch(e) { current=null; }
+}
 try { posts=JSON.parse(localStorage.getItem('ba_posts_v2')||'[]'); if(!Array.isArray(posts)) posts=[]; }
 catch(e) { posts=[]; }
 
@@ -139,6 +164,7 @@ function show(id){
   if(id==='feed') renderFeed();
   if(id==='directory') renderDirectory();
   if(id==='artisan-space') renderArtisanSpace();
+  if(id==='profile') renderProfile();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function enterAsClient(){show('feed')}
@@ -172,10 +198,22 @@ function renderFeed(){
 function postHTML(p){
   const photo=p.photo?`<img class="post-image" src="${p.photo}" alt="Réalisation">`:'';
   const comments=(p.comments||[]).map(c=>`<div class="comment">${esc(c)}</div>`).join('');
-  return `<article class="post"><div class="post-head"><div class="avatar">🔧</div><div class="post-author"><strong>${esc(p.name)}</strong><small>${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')}</small></div><button class="more" onclick="toast('Options de publication')">•••</button></div><div class="post-text">${esc(p.text||'')}</div>${photo}<div class="post-stats"><span>👍 ${p.likes||0} mentions J’aime</span><span>${(p.comments||[]).length} commentaire(s)</span></div><div class="post-actions"><button id="like-${esc(p.id)}" onclick="likePost('${esc(p.id)}')">♡ J’aime</button><button onclick="document.getElementById('comment-${esc(p.id)}').focus()">▢ Commenter</button><button onclick="sharePost()">↗ Partager</button></div><div class="comment-list" id="comments-${esc(p.id)}">${comments}</div><div class="comment-form"><input id="comment-${esc(p.id)}" placeholder="Écrire un commentaire…" maxlength="180"><button onclick="commentPost('${esc(p.id)}')">Envoyer</button></div></article>`;
+  return `<article class="post"><div class="post-head"><div class="avatar">🔧</div><div class="post-author"><button class="author-link" onclick="openProfile('${esc(p.phone||p.authorPhone||p.id)}')"><strong>${esc(p.name)}</strong></button><small>${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')}</small></div><button class="more" onclick="toast('Options de publication')">•••</button></div><div class="post-text">${esc(p.text||'')}</div>${photo}<div class="post-stats"><span>👍 ${p.likes||0} mentions J’aime</span><span>${(p.comments||[]).length} commentaire(s)</span></div><div class="post-actions"><button id="like-${esc(p.id)}" class="${likedPosts.includes(String(p.id))?'liked':''}" onclick="likePost('${esc(p.id)}')">${likedPosts.includes(String(p.id))?'♥ J’aime':'♡ J’aime'}</button><button onclick="document.getElementById('comment-${esc(p.id)}').focus()">▢ Commenter</button><button onclick="sharePost()">↗ Partager</button></div><div class="comment-list" id="comments-${esc(p.id)}">${comments}</div><div class="comment-form"><input id="comment-${esc(p.id)}" placeholder="Écrire un commentaire…" maxlength="180"><button onclick="commentPost('${esc(p.id)}')">Envoyer</button></div></article>`;
 }
 function findPost(id){return posts.find(p=>String(p.id)===String(id))}
-function likePost(id){const p=findPost(id);if(p){p.likes=(p.likes||0)+1;savePosts();renderFeed()}else toast('Merci pour votre réaction.')}
+function likePost(id){
+  id=String(id);
+  const p=findPost(id);
+  if(!p){toast('Cette publication ne peut pas encore enregistrer les réactions.');return}
+  if(likedPosts.includes(id)){
+    likedPosts=likedPosts.filter(x=>x!==id);
+    p.likes=Math.max(0,(p.likes||0)-1);
+  }else{
+    likedPosts.push(id);
+    p.likes=(p.likes||0)+1;
+  }
+  saveLikedPosts();savePosts();renderFeed();
+}
 function commentPost(id){
   const input=document.getElementById('comment-'+id),value=input.value.trim();if(!value)return;
   const p=findPost(id);if(p){p.comments=p.comments||[];p.comments.push('Visiteur : '+value);savePosts();renderFeed()}
@@ -189,7 +227,7 @@ function sharePost(){
 function renderDirectory(){
   const q=(document.getElementById('dir-search')?.value||'').toLowerCase().trim();
   const list=artisans.filter(a=>[a.name,a.job,a.city].join(' ').toLowerCase().includes(q));
-  document.getElementById('directory-list').innerHTML=list.length?list.map(a=>`<div class="artisan-row"><div class="avatar">🔧</div><div class="info"><strong>${esc(a.name)}</strong><small>${esc(a.job)} · ${esc(a.city)}</small></div><a href="https://wa.me/${String(a.phone).replace(/\D/g,'')}" target="_blank" rel="noopener" style="color:#087443;font-size:12px;font-weight:bold">WhatsApp</a></div>`).join(''):'<p style="font-size:13px;color:#718078">Aucun artisan trouvé pour le moment.</p>';
+  document.getElementById('directory-list').innerHTML=list.length?list.map(a=>`<div class="artisan-row"><div class="avatar">🔧</div><div class="info"><button class="author-link" onclick="openProfile('${esc(a.phone)}')"><strong>${esc(a.name)}</strong></button><small>${esc(a.job)} · ${esc(a.city)}</small></div><a href="https://wa.me/${String(a.phone).replace(/\D/g,'')}" target="_blank" rel="noopener" style="color:#087443;font-size:12px;font-weight:bold">WhatsApp</a></div>`).join(''):'<p style="font-size:13px;color:#718078">Aucun artisan trouvé pour le moment.</p>';
 }
 async function register(){
   if(!supabaseClient) return toast('Connexion à Supabase impossible. Vérifiez Internet.');
@@ -208,6 +246,7 @@ const {error:profileError}=await supabaseClient.from('utilisateurs').upsert(
 );
 if(profileError) throw profileError;
       current={id:phone,name,phone,job,city};
+      saveSession();
       await loadArtisans();toast('Compte créé avec succès.');show('artisan-space');
 
   }catch(error){console.error(error);toast(error.message||'Échec de l’inscription.')}
@@ -231,7 +270,7 @@ async function loginArtisan(){
   try{
   const {data:profile,error:profileError}=await supabaseClient.from('utilisateurs').select('*').eq('telephone',phone).single();
   if(profileError) throw new Error('Compte introuvable, inscris-toi d’abord');
-    current=toCard(profile);await loadArtisans();show('artisan-space');toast('Connexion réussie.');
+    current=toCard(profile);saveSession();await loadArtisans();show('artisan-space');toast('Connexion réussie.');
   }catch(error){console.error(error);toast(error.message||'Connexion impossible.')}
   finally{button.disabled=false;button.textContent='Se connecter'}
 }
@@ -246,13 +285,34 @@ async function publish(){
   if(!text)return toast('Écrivez une description.');
   try{
     const photo=await readFile(document.getElementById('p-photo').files[0]);
-    posts.unshift({id:String(Date.now()),name:current.name,job:current.job,city:current.city,text,photo,likes:0,comments:[]});
+    posts.unshift({id:String(Date.now()),authorPhone:current.phone,phone:current.phone,name:current.name,job:current.job,city:current.city,text,photo,likes:0,comments:[]});
     savePosts();document.getElementById('p-text').value='';document.getElementById('p-photo').value='';
     show('feed');toast('Publication ajoutée sur cet appareil.');
   }catch(error){toast(error.message)}
 }
+function openProfile(phone){
+  const person=artisans.find(a=>String(a.phone)===String(phone)) ||
+    posts.find(p=>String(p.phone||p.authorPhone)===String(phone));
+  if(!person){toast('Profil introuvable pour le moment.');return}
+  viewedProfile=person;
+  show('profile');
+}
+function renderProfile(){
+  const p=viewedProfile;
+  if(!p){document.getElementById('profile-content').innerHTML='<p>Profil introuvable.</p>';return}
+  const phone=String(p.phone||p.authorPhone||'');
+  const ownPosts=posts.filter(x=>String(x.phone||x.authorPhone)===phone);
+  document.getElementById('profile-content').innerHTML=`
+    <div class="profile-cover"></div>
+    <div class="profile-head"><div class="avatar">🔧</div><div><div class="profile-name">${esc(p.name)}</div><div class="profile-meta">${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')}</div></div></div>
+    <p style="font-size:13px;color:var(--muted);margin:14px 0 0">Artisan inscrit sur Bons Artisans Bénin.</p>
+    ${phone?`<a href="https://wa.me/${phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:14px">Contacter sur WhatsApp</a>`:''}
+    <button class="btn soft" style="margin-top:9px" onclick="show('feed')">Retour au fil</button>`;
+  document.getElementById('profile-posts').innerHTML='<div class="panel"><h2>Ses publications</h2></div>'+
+    (ownPosts.length?ownPosts.map(postHTML).join(''):'<div class="post" style="text-align:center;color:#718078">Aucune publication enregistrée sur cet appareil.</div>');
+}
 function logout(){
-  current=null;
+  current=null;saveSession();
   document.getElementById('p-text').value='';
   document.getElementById('p-photo').value='';
   show('artisan-login');
@@ -266,6 +326,7 @@ function initializeApp(){
 
   renderStories();
 
+  restoreSession();
   if(!supabaseClient){
     toast('Connexion au service indisponible. Vérifiez votre Internet.');
   } else {
@@ -276,7 +337,7 @@ function initializeApp(){
     const splash=document.getElementById('splash');
     if(splash){
       splash.classList.add('out');
-      setTimeout(()=>{ splash.style.display='none'; },650);
+      setTimeout(()=>{ splash.style.display='none'; if(current) show('artisan-space'); },650);
     }
   },1200);
 }
