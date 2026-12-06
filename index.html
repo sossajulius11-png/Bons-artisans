@@ -58,7 +58,7 @@ main{padding-bottom:12px}
 .verified{color:var(--g);font-size:10px;font-weight:800;margin-left:4px}
 .more{border:0;background:none;font-size:20px;color:#7c8880}
 .post-text{font-size:14px;line-height:1.5;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.post-image{width:calc(100% + 28px);margin:0 -14px;max-height:430px;object-fit:cover;display:block;animation:photoIn .4s ease}
+.post-image{width:calc(100% + 28px);margin:0 -14px;max-height:430px;object-fit:cover;display:block;animation:photoIn .4s ease}.post-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:0 -14px}.post-gallery img{width:100%;height:190px;object-fit:cover;cursor:zoom-in}.post-gallery img:first-child:last-child{grid-column:1/-1;height:auto;max-height:430px}.post-type{display:inline-flex;align-items:center;border-radius:20px;padding:5px 9px;font-size:10px;font-weight:800;margin-top:8px}.post-type.work{background:#e8f5ed;color:#087443}.post-type.request{background:#fff2e3;color:#99540d}.feed-filters{display:flex;gap:7px;padding:10px 12px;background:#fff}.feed-filters button{border:1px solid var(--line);border-radius:20px;background:#fff;padding:8px 12px;font-size:11px;font-weight:700;color:#53665a}.feed-filters button.active{background:var(--g);color:#fff;border-color:var(--g)}
 @keyframes photoIn{from{opacity:.5;transform:scale(.985)}to{opacity:1;transform:none}}
 .post-stats{display:flex;justify-content:space-between;color:#7b867f;font-size:11px;padding:10px 1px;border-bottom:1px solid var(--line)}
 .post-actions{display:flex;gap:3px;padding-top:7px}.post-actions button{flex:1;border:0;background:none;color:#647168;padding:9px 2px;border-radius:8px;font-weight:700;font-size:12px}.post-actions button.liked{color:#e35b56;background:#fff1f0;animation:likePop .3s}
@@ -84,6 +84,13 @@ main{padding-bottom:12px}
 .author-link:active{color:var(--g)}
 .hidden{display:none!important}
 @media(min-width:600px){.post{border-radius:14px;margin:10px 12px}.composer{margin:10px 12px;border-radius:14px}.stories-wrap{margin:10px 12px;border-radius:14px;border-bottom:0}.feed-head{padding:14px 20px}}
+
+/* Visionneuse des photos */
+.photo-viewer{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.94);display:flex;align-items:center;justify-content:center;padding:55px 12px 20px}
+.photo-viewer img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px}
+.photo-viewer-close{position:absolute;top:14px;right:15px;width:43px;height:43px;border:0;border-radius:50%;background:#ffffff22;color:white;font-size:28px}
+.avatar img,.post-head .avatar img{cursor:zoom-in}
+.profile-publish-btn{width:100%;margin-top:12px;border:0;border-radius:12px;padding:13px;background:var(--g);color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -97,8 +104,8 @@ main{padding-bottom:12px}
 <section id="feed" class="screen">
  <div class="feed-head"><div class="search">🔍 <input id="search" placeholder="Rechercher un artisan ou un métier…" oninput="renderFeed()"></div><div class="quick-actions"><button onclick="show('directory')">🧰 Trouver un artisan</button><button onclick="show('artisan-login')">＋ Espace artisan</button></div></div>
  <div class="stories-wrap"><div class="stories" id="stories"></div></div>
- <div class="composer"><div class="composer-top"><div class="avatar">🇧🇯</div><button class="fake-input" onclick="show('artisan-login')">Une réalisation à partager ?</button></div><div class="composer-tools"><button onclick="show('directory')"><b>🧰</b> Métiers</button><button onclick="show('artisan-login')"><b>📷</b> Photo</button><button onclick="show('artisan-login')"><b>✍️</b> Publier</button></div></div>
- <div id="feed-posts"></div>
+ <div class="composer"><div class="composer-top"><div class="avatar">🇧🇯</div><button class="fake-input" onclick="openClientPublisher()">Vous cherchez un artisan ou souhaitez partager un travail ?</button></div><div class="composer-tools"><button onclick="show('directory')"><b>🧰</b> Métiers</button><button onclick="openClientPublisher()"><b>📷</b> Demande client</button><button onclick="show('artisan-login')"><b>✍️</b> Réalisation artisan</button></div></div>
+ <div class="feed-filters"><button class="active" data-filter="all" onclick="setFeedFilter('all',this)">Toutes</button><button data-filter="work" onclick="setFeedFilter('work',this)">Réalisations</button><button data-filter="request" onclick="setFeedFilter('request',this)">Demandes clients</button></div><div id="feed-posts"></div>
 </section>
 <section id="directory" class="screen"><div class="panel"><h2>🔎 Trouver un artisan</h2><div class="field"><label>Métier, nom ou localité</label><input id="dir-search" placeholder="Ex. plombier à Calavi" oninput="renderDirectory()"></div><div id="directory-list"></div></div></section>
 <section id="artisan-login" class="screen"><div class="panel"><h2>👷 Espace artisan</h2><p style="font-size:13px;color:#718078">Connectez-vous pour gérer votre profil et publier vos réalisations.</p><div class="field"><label>Téléphone WhatsApp</label><input id="login-phone" type="tel" placeholder="+229XXXXXXXX"></div><div class="field"><label>Mot de passe</label><div style="position:relative"><input id="login-pass" type="password" placeholder="Votre mot de passe" autocomplete="current-password" style="width:100%;padding-right:48px;box-sizing:border-box"><button type="button" class="password-toggle" aria-label="Afficher le mot de passe" aria-pressed="false" onclick="togglePass('login-pass',this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;padding:6px;cursor:pointer;font-size:18px;color:#53665a">🔒</button></div></div><button class="btn" onclick="loginArtisan()">Se connecter</button><button class="btn orange" style="margin-top:10px" onclick="show('register')">Créer un compte artisan</button><div class="notice">Les clients peuvent consulter le fil et l'annuaire sans compte.</div></div></section><section id="register" class="screen"><div class="panel"><h2>Créer un compte artisan</h2><div class="notice">Renseignez vos informations. Votre numéro WhatsApp servira à vous connecter.</div>
@@ -107,7 +114,8 @@ main{padding-bottom:12px}
 <div class="field"><label>Mot de passe (8 caractères minimum) *</label><div style="position:relative"><input id="r-pass" type="password" autocomplete="new-password" placeholder="Créer un mot de passe" style="width:100%;padding-right:48px;box-sizing:border-box"><button type="button" class="password-toggle" aria-label="Afficher le mot de passe" aria-pressed="false" onclick="togglePass('r-pass',this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;padding:6px;cursor:pointer;font-size:18px;color:#53665a">🔒</button></div></div><div class="field"><label>Métier *</label><select id="r-job"><option value="">Choisir votre métier</option></select></div>
 <div class="field"><label>Ville *</label><input id="r-city" placeholder="Ex. Cotonou"></div>
 <button class="btn" onclick="register()">S'inscrire</button></div></section>
-<section id="artisan-space" class="screen"><div class="panel"><h2>Mon espace professionnel</h2><div id="artisan-status"></div><div id="publish-area" class="hidden"><div class="field"><label>Décrivez votre réalisation</label><textarea id="p-text"></textarea></div><div class="field"><label>Photo de la réalisation</label><input id="p-photo" type="file" accept="image/*"></div><button class="btn" onclick="publish()">Publier sur le fil</button></div><button class="btn soft" style="margin-top:12px" onclick="logout()">Se déconnecter</button></div></section>
+<section id="client-publish" class="screen"><div class="panel"><h2>📝 Publier une demande</h2><div class="notice">Expliquez le travail que vous souhaitez faire réaliser. Vous pouvez ajouter plusieurs photos. La consultation reste libre, sans inscription. Pour le moment, cette demande est enregistrée sur cet appareil et ne sera pas encore visible sur les autres téléphones tant que la synchronisation Supabase ne sera pas terminée.</div><div class="field"><label>Votre nom *</label><input id="c-name" maxlength="70" placeholder="Votre nom"></div><div class="field"><label>Téléphone WhatsApp *</label><input id="c-phone" type="tel" placeholder="+229XXXXXXXX"></div><div class="field"><label>Décrivez votre besoin *</label><textarea id="c-text" maxlength="1200" placeholder="Ex. Je cherche un plombier pour réparer une fuite..."></textarea></div><div class="field"><label>Département</label><select id="c-department"><option value="">Choisir un département</option></select></div><div class="field"><label>Commune</label><input id="c-city" placeholder="Ex. Abomey-Calavi"></div><div class="field"><label>Quartier</label><input id="c-area" placeholder="Votre quartier"></div><div class="field"><label>Photos (jusqu'à 5)</label><input id="c-photos" type="file" accept="image/*" multiple><small style="color:var(--muted)">Choisissez jusqu'à 5 photos. Elles seront réduites pour faciliter le chargement.</small></div><button class="btn orange" onclick="publishClientRequest()">Publier ma demande</button><button class="btn soft" style="margin-top:9px" onclick="show('feed')">Annuler</button></div></section>
+<section id="artisan-space" class="screen"><div class="panel"><h2>Mon espace professionnel</h2><div id="artisan-status"></div><div id="publish-area" class="hidden"><div class="field"><label>Décrivez votre réalisation</label><textarea id="p-text"></textarea></div><div class="field"><label>Photos de la réalisation (jusqu'à 5)</label><input id="p-photo" type="file" accept="image/*" multiple><small style="color:var(--muted)">Vous pouvez sélectionner plusieurs photos.</small></div><button class="btn" onclick="publish()">Publier sur le fil</button></div><button class="btn soft" style="margin-top:12px" onclick="logout()">Se déconnecter</button></div></section>
 <section id="profile" class="screen">
  <div class="panel" id="profile-content"></div>
  <div id="profile-posts"></div>
@@ -130,6 +138,9 @@ const jobs=['Plombier','Électricien','Menuisier','Maçon','Peintre','Tailleur',
 let artisans=[], posts=[], current=null, viewedProfile=null;
 let likedPosts=[];
 let artisanRatings={};
+let feedFilter='all';
+const BENIN_DEPARTMENTS=['Alibori','Atacora','Atlantique','Borgou','Collines','Couffo','Donga','Littoral','Mono','Ouémé','Plateau','Zou'];
+function clientDeviceKey(){let k=localStorage.getItem('ba_client_device_key');if(!k){k='client-'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ba_client_device_key',k)}return k;}
 try { artisanRatings=JSON.parse(localStorage.getItem('ba_artisan_ratings_v1')||'{}'); if(!artisanRatings || typeof artisanRatings!=='object') artisanRatings={}; } catch(e) { artisanRatings={}; }
 function saveRatings(){localStorage.setItem('ba_artisan_ratings_v1',JSON.stringify(artisanRatings))}
 try { likedPosts=JSON.parse(localStorage.getItem('ba_liked_posts_v1')||'[]'); if(!Array.isArray(likedPosts)) likedPosts=[]; }
@@ -165,11 +176,12 @@ function normalizePhone(value){
 }
 function show(id){
   document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));
-  document.getElementById('nav').style.display=['feed','directory','artisan-login','register','artisan-space','menu'].includes(id)?'flex':'none';
+  document.getElementById('nav').style.display=['feed','directory','artisan-login','register','artisan-space','client-publish','menu'].includes(id)?'flex':'none';
   document.querySelectorAll('.bottom-inner button').forEach(btn=>btn.classList.toggle('active',btn.dataset.id===id||(id==='register'&&btn.dataset.id==='artisan-login')));
   if(id==='feed') renderFeed();
   if(id==='directory') renderDirectory();
   if(id==='artisan-space') renderArtisanSpace();
+  if(id==='client-publish') document.getElementById('c-name').focus();
   if(id==='profile') renderProfile();
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -180,6 +192,20 @@ function readFile(file){
     if(file.size>1200000) return reject(Error('La photo doit faire moins de 1,2 Mo.'));
     const reader=new FileReader(); reader.onload=()=>resolve(reader.result); reader.onerror=reject; reader.readAsDataURL(file);
   });
+}
+async function readCompressedImage(file){
+  if(!file || !file.type.startsWith('image/')) throw Error('Choisissez un fichier image valide.');
+  return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=reject;reader.onload=()=>{const img=new Image();img.onerror=()=>reject(Error('Image illisible.'));img.onload=()=>{const max=1200,scale=Math.min(1,max/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL('image/jpeg',0.72));};img.src=reader.result;};reader.readAsDataURL(file);});
+}
+async function collectPhotos(inputId){const files=Array.from(document.getElementById(inputId)?.files||[]);if(files.length>5)throw Error('Vous pouvez ajouter au maximum 5 photos.');const photos=[];for(const f of files)photos.push(await readCompressedImage(f));return photos;}
+function setFeedFilter(filter,button){feedFilter=filter;document.querySelectorAll('.feed-filters button').forEach(b=>b.classList.toggle('active',b===button));renderFeed();}
+function openClientPublisher(){show('client-publish');}
+async function publishClientRequest(){
+ const name=document.getElementById('c-name').value.trim(),phone=normalizePhone(document.getElementById('c-phone').value),text=document.getElementById('c-text').value.trim();
+ const department=document.getElementById('c-department').value,city=document.getElementById('c-city').value.trim(),area=document.getElementById('c-area').value.trim();
+ if(!name||!phone||!text)return toast('Indiquez votre nom, votre téléphone et votre demande.');
+ try{const photos=await collectPhotos('c-photos');const post={id:'client-'+Date.now(),type:'request',authorType:'client',clientKey:clientDeviceKey(),name,phone,authorPhone:phone,job:'Demande d’un client',city:[city,department].filter(Boolean).join(' · ')||'Bénin',department,area,text,photos,photo:photos[0]||'',likes:0,comments:[],createdAt:new Date().toISOString()};posts.unshift(post);savePosts();['c-name','c-phone','c-text','c-city','c-area'].forEach(id=>document.getElementById(id).value='');document.getElementById('c-department').value='';document.getElementById('c-photos').value='';show('feed');toast('Votre demande a été publiée sur cet appareil.');}
+ catch(e){toast(e.message||'Impossible de publier cette demande.');}
 }
 function renderStories(){
   const items=[['Vous','＋'],...jobs.slice(0,8).map((job,i)=>[job,['🚰','⚡','🪚','🧱','🖌️','🧵','❄️','🛏️'][i]])];
@@ -199,19 +225,20 @@ async function loadArtisans(){
 function renderFeed(){
   const q=(document.getElementById('search')?.value||'').toLowerCase().trim();
   const real=artisans.filter(a=>[a.name,a.job,a.city].join(' ').toLowerCase().includes(q));
-  const all=[...posts,...real].filter(p=>[p.name,p.job,p.city,p.text].join(' ').toLowerCase().includes(q));
+  const all=[...posts,...real].filter(p=>[p.name,p.job,p.city,p.text].join(' ').toLowerCase().includes(q)).filter(p=>feedFilter==='all'||(p.type||'work')===feedFilter);
   document.getElementById('feed-posts').innerHTML=all.length?all.map(postHTML).join(''):'<div class="post" style="text-align:center;color:#718078;padding:35px 15px">Aucune publication ne correspond à votre recherche.</div>';
 }
 function postHTML(p){
-  const photo=p.photo?`<img class="post-image" src="${p.photo}" alt="Réalisation">`:'';
-  const owner=!!current && String(current.phone)===String(p.phone||p.authorPhone);
+  const pics=Array.isArray(p.photos)&&p.photos.length?p.photos:(p.photo?[p.photo]:[]);
+  const photo=pics.length?`<div class="post-gallery">${pics.map((src,i)=>`<img src="${src}" alt="Photo ${i+1}" onclick="openPhotoViewer(this.src)">`).join('')}</div>`:'';
+  const owner=(p.authorType==='client' && p.clientKey===clientDeviceKey()) || (!!current && String(current.phone)===String(p.phone||p.authorPhone));
   const menuId='post-menu-'+String(p.id).replace(/[^a-zA-Z0-9_-]/g,'');
   const comments=(p.comments||[]).map(c=>`<div class="comment">${esc(c)}</div>`).join('');
-  const avatar=profileData(p.phone||p.authorPhone).photo?`<img src="${profileData(p.phone||p.authorPhone).photo}" alt="Photo de profil">`:'🔧';
+  const avatar=profileData(p.phone||p.authorPhone).photo?`<img src="${profileData(p.phone||p.authorPhone).photo}" alt="Photo de profil" onclick="openPhotoViewer(this.src)">`:'🔧';
   const menu=owner
     ? `<div class="post-menu" id="${menuId}"><button onclick="editPost('${esc(p.id)}')">✏️ Modifier</button><button onclick="deletePost('${esc(p.id)}')">🗑️ Supprimer</button><button onclick="copyPostLink('${esc(p.id)}')">🔗 Copier le lien</button><button onclick="sharePost('${esc(p.id)}')">↗ Partager</button></div>`
     : `<div class="post-menu" id="${menuId}"><button onclick="reportPost('${esc(p.id)}')">⚑ Signaler</button><button onclick="hidePost('${esc(p.id)}')">Masquer</button><button onclick="copyPostLink('${esc(p.id)}')">🔗 Copier le lien</button><button onclick="sharePost('${esc(p.id)}')">↗ Partager</button></div>`;
-  return `<article class="post"><div class="post-head"><div class="avatar">${avatar}</div><div class="post-author"><button class="author-link" onclick="openProfile('${esc(p.phone||p.authorPhone||p.id)}')"><strong>${esc(p.name)}</strong></button><small>${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')}</small></div><button class="more" aria-label="Options de publication" onclick="togglePostMenu('${menuId}')">•••</button></div>${menu}<div class="post-text">${esc(p.text||'')}</div>${photo}<div class="post-stats"><span>👍 ${p.likes||0} mentions J’aime</span><span>${(p.comments||[]).length} commentaire(s)</span></div><div class="post-actions"><button id="like-${esc(p.id)}" class="${likedPosts.includes(String(p.id))?'liked':''}" onclick="likePost('${esc(p.id)}')">${likedPosts.includes(String(p.id))?'♥ J’aime':'♡ J’aime'}</button><button onclick="document.getElementById('comment-${esc(p.id)}').focus()">▢ Commenter</button><button onclick="sharePost('${esc(p.id)}')">↗ Partager</button></div><div class="comment-list" id="comments-${esc(p.id)}">${comments}</div><div class="comment-form"><input id="comment-${esc(p.id)}" placeholder="Écrire un commentaire…" maxlength="180"><button onclick="commentPost('${esc(p.id)}')">Envoyer</button></div></article>`;
+  return `<article class="post"><div class="post-head"><div class="avatar">${avatar}</div><div class="post-author"><button class="author-link" onclick="${p.authorType==='client'?'toast(\'Demande publiée par un client\')':`openProfile('${esc(p.phone||p.authorPhone||p.id)}')` }"><strong>${esc(p.name)}</strong></button><small>${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')}</small><span class="post-type ${p.type==='request'?'request':'work'}">${p.type==='request'?'Demande d’un client':'Réalisation d’un artisan'}</span></div><button class="more" aria-label="Options de publication" onclick="togglePostMenu('${menuId}')">•••</button></div>${menu}<div class="post-text">${esc(p.text||'')}</div>${photo}<div class="post-stats"><span>👍 ${p.likes||0} mentions J’aime</span><span>${(p.comments||[]).length} commentaire(s)</span></div><div class="post-actions"><button id="like-${esc(p.id)}" class="${likedPosts.includes(String(p.id))?'liked':''}" onclick="likePost('${esc(p.id)}')">${likedPosts.includes(String(p.id))?'♥ J’aime':'♡ J’aime'}</button><button onclick="document.getElementById('comment-${esc(p.id)}').focus()">▢ Commenter</button><button onclick="sharePost('${esc(p.id)}')">↗ Partager</button></div><div class="comment-list" id="comments-${esc(p.id)}">${comments}</div><div class="comment-form"><input id="comment-${esc(p.id)}" placeholder="Écrire un commentaire…" maxlength="180"><button onclick="commentPost('${esc(p.id)}')">Envoyer</button></div></article>`;
 }
 function findPost(id){return posts.find(p=>String(p.id)===String(id))}
 function likePost(id){
@@ -230,7 +257,7 @@ function likePost(id){
 function togglePostMenu(id){const el=document.getElementById(id);if(el)el.classList.toggle('open')}
 function editPost(id){
   const p=findPost(id);
-  if(!p || !current || String(current.phone)!==String(p.phone||p.authorPhone)) return toast('Vous ne pouvez modifier que vos propres publications.');
+  if(!p || !((p.authorType==='client'&&p.clientKey===clientDeviceKey())||(current&&String(current.phone)===String(p.phone||p.authorPhone)))) return toast('Vous ne pouvez modifier que vos propres publications.');
   const value=prompt('Modifier le texte de votre publication :',p.text||'');
   if(value===null)return;
   if(!value.trim())return toast('Le texte ne peut pas être vide.');
@@ -238,7 +265,7 @@ function editPost(id){
 }
 function deletePost(id){
   const p=findPost(id);
-  if(!p || !current || String(current.phone)!==String(p.phone||p.authorPhone)) return toast('Vous ne pouvez supprimer que vos propres publications.');
+  if(!p || !((p.authorType==='client'&&p.clientKey===clientDeviceKey())||(current&&String(current.phone)===String(p.phone||p.authorPhone)))) return toast('Vous ne pouvez supprimer que vos propres publications.');
   if(!confirm('Supprimer définitivement cette publication de cet appareil ?')) return;
   posts=posts.filter(x=>String(x.id)!==String(id)); likedPosts=likedPosts.filter(x=>x!==String(id));
   savePosts();saveLikedPosts();renderFeed();if(viewedProfile)renderProfile();toast('Publication supprimée de cet appareil.');
@@ -321,12 +348,31 @@ async function publish(){
   const text=document.getElementById('p-text').value.trim();if(!current)return show('artisan-login');
   if(!text)return toast('Écrivez une description.');
   try{
-    const photo=await readFile(document.getElementById('p-photo').files[0]);
-    posts.unshift({id:String(Date.now()),authorPhone:current.phone,phone:current.phone,name:current.name,job:current.job,city:current.city,text,photo,likes:0,comments:[]});
+    const photos=await collectPhotos('p-photo');
+    posts.unshift({id:String(Date.now()),type:'work',authorType:'artisan',authorPhone:current.phone,phone:current.phone,name:current.name,job:current.job,city:current.city,text,photos,photo:photos[0]||'',likes:0,comments:[],createdAt:new Date().toISOString()});
     savePosts();document.getElementById('p-text').value='';document.getElementById('p-photo').value='';
-    show('feed');toast('Publication ajoutée sur cet appareil.');
+    if(viewedProfile && String(viewedProfile.phone||viewedProfile.authorPhone)===String(current.phone)){ viewedProfile=Object.assign({},viewedProfile,{name:current.name,job:current.job,city:current.city}); renderProfile(); show('profile'); } else { show('feed'); }
+    renderFeed();toast('Réalisation publiée sur cet appareil.');
   }catch(error){toast(error.message)}
 }
+function openPhotoViewer(src){
+  if(!src)return;
+  let viewer=document.getElementById('photo-viewer');
+  if(!viewer){
+    viewer=document.createElement('div');viewer.id='photo-viewer';viewer.className='photo-viewer';viewer.innerHTML='<button class="photo-viewer-close" aria-label="Fermer" onclick="closePhotoViewer()">×</button><img alt="Photo agrandie">';
+    viewer.addEventListener('click',e=>{if(e.target===viewer)closePhotoViewer()});
+    document.body.appendChild(viewer);
+  }
+  viewer.querySelector('img').src=src;viewer.style.display='flex';document.body.style.overflow='hidden';
+}
+function closePhotoViewer(){const viewer=document.getElementById('photo-viewer');if(viewer)viewer.style.display='none';document.body.style.overflow='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePhotoViewer()});
+function openMyProfilePublisher(){
+  if(!current)return show('artisan-login');
+  show('artisan-space');
+  setTimeout(()=>{const area=document.getElementById('publish-area');if(area){area.scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('p-text')?.focus()}},100);
+}
+
 function openProfile(phone){
   const person=artisans.find(a=>String(a.phone)===String(phone)) ||
     posts.find(p=>String(p.phone||p.authorPhone)===String(phone));
@@ -393,9 +439,9 @@ function renderProfile(){
   const stars=canRate?`<div class="rating-stars">${[1,2,3,4,5].map(n=>`<button class="${myRating&&Number(myRating.stars)>=n?'selected':''}" aria-label="${n} étoile(s)" onclick="rateArtisan('${esc(phone)}',${n})">★</button>`).join('')}</div>`:'<span style="font-size:12px;color:var(--muted)">Votre propre profil</span>';
   document.getElementById('profile-content').innerHTML=`
     <div class="profile-cover" style="${pd.cover?'background-image:url(\''+pd.cover+'\')':''}"></div>
-    <div class="profile-head"><div class="avatar">${pd.photo?`<img src="${pd.photo}" alt="Photo de profil">`:'🔧'}</div><div><div class="profile-name">${esc(pd.name||p.name)}</div><div class="profile-meta">${esc(pd.job||p.job||'Artisan')} · ${esc(pd.city||p.city||'Bénin')}</div></div></div>
+    <div class="profile-head"><div class="avatar">${pd.photo?`<img src="${pd.photo}" alt="Photo de profil" onclick="openPhotoViewer(this.src)">`:'🔧'}</div><div><div class="profile-name">${esc(pd.name||p.name)}</div><div class="profile-meta">${esc(pd.job||p.job||'Artisan')} · ${esc(pd.city||p.city||'Bénin')}</div></div></div>
     <p style="font-size:13px;color:var(--muted);margin:14px 0 0">${esc(pd.bio||'Artisan inscrit sur Bons Artisans Bénin.')}</p>
-    ${own?`<div class="profile-tools"><button onclick="editMyProfile()">✏️ Modifier mon profil</button><button onclick="updateProfileImage('photo')">📷 ${pd.photo?'Changer':'Ajouter'} ma photo</button>${pd.photo?`<button onclick="removeProfileImage('photo')">Supprimer ma photo</button>`:''}<button onclick="updateProfileImage('cover')">🖼️ ${pd.cover?'Changer':'Ajouter'} la couverture</button>${pd.cover?`<button onclick="removeProfileImage('cover')">Retirer la couverture</button>`:''}</div>`:''}
+    ${own?`<button class="profile-publish-btn" onclick="openMyProfilePublisher()">＋ Publier sur mon profil</button><div class="profile-tools"><button onclick="editMyProfile()">✏️ Modifier mon profil</button><button onclick="updateProfileImage('photo')">📷 ${pd.photo?'Changer':'Ajouter'} ma photo</button>${pd.photo?`<button onclick="removeProfileImage('photo')">Supprimer ma photo</button>`:''}<button onclick="updateProfileImage('cover')">🖼️ ${pd.cover?'Changer':'Ajouter'} la couverture</button>${pd.cover?`<button onclick="removeProfileImage('cover')">Retirer la couverture</button>`:''}</div>`:''}
     <div class="profile-rating"><div><strong style="font-size:13px">Évaluer cet artisan</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">${myRating?'Votre note : '+myRating.stars+'/5':'Donnez une note de 1 à 5 étoiles'}</div>${stars}</div><div class="rating-summary"><strong style="font-size:17px;color:var(--ink)">${entries.length?average.toFixed(1):'—'} ★</strong><br>${entries.length} avis</div></div>
     ${phone?`<a href="https://wa.me/${phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:14px">Contacter sur WhatsApp</a>`:''}
     <button class="btn soft" style="margin-top:9px" onclick="show('feed')">Retour au fil</button>`;
@@ -411,6 +457,7 @@ function logout(){
 }
 
 function initializeApp(){
+  const dept=document.getElementById('c-department');if(dept)dept.innerHTML='<option value="">Choisir un département</option>'+BENIN_DEPARTMENTS.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
   const jobSelect=document.getElementById('r-job');
   jobSelect.innerHTML='<option value="">Choisir votre métier</option>'+
     jobs.map(job=>`<option value="${esc(job)}">${esc(job)}</option>`).join('');
