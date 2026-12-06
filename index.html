@@ -77,6 +77,9 @@ main{padding-bottom:12px}
 .profile-head .avatar{width:76px;height:76px;border:4px solid #fff;font-size:30px}
 .profile-name{font-size:18px;font-weight:900}
 .profile-meta{font-size:12px;color:var(--muted);margin-top:4px}
+.profile-rating{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:11px 12px;background:#f5f7f5;border-radius:12px}
+.rating-stars{display:flex;gap:3px;align-items:center}.rating-stars button{border:0;background:none;padding:2px;color:#c7cec9;font-size:23px;line-height:1}.rating-stars button.selected{color:#f0a126}
+.rating-summary{font-size:12px;color:var(--muted);text-align:right}.delete-post{border:0;background:none;color:#c64b45;font-size:12px;font-weight:700;padding:8px 3px}
 .author-link{border:0;background:none;padding:0;color:var(--ink);font-weight:800;text-align:left}
 .author-link:active{color:var(--g)}
 .hidden{display:none!important}
@@ -98,10 +101,10 @@ main{padding-bottom:12px}
  <div id="feed-posts"></div>
 </section>
 <section id="directory" class="screen"><div class="panel"><h2>🔎 Trouver un artisan</h2><div class="field"><label>Métier, nom ou localité</label><input id="dir-search" placeholder="Ex. plombier à Calavi" oninput="renderDirectory()"></div><div id="directory-list"></div></div></section>
-<section id="artisan-login" class="screen"><div class="panel"><h2>👷 Espace artisan</h2><p style="font-size:13px;color:#718078">Connectez-vous pour gérer votre profil et publier vos réalisations.</p><div class="field"><label>Téléphone WhatsApp</label><input id="login-phone" type="tel" placeholder="+229XXXXXXXX"></div><div class="field"><label>Mot de passe</label><div style="position:relative"><input id="login-pass" type="password" placeholder="Votre mot de passe" style="width:100%;padding-right:40px;box-sizing:border-box"><span onclick="togglePass('login-pass',this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:18px">🔒</span></div></div><button class="btn" onclick="loginArtisan()">Se connecter</button><button class="btn orange" style="margin-top:10px" onclick="show('register')">Créer un compte artisan</button><div class="notice">Les clients peuvent consulter le fil et l'annuaire sans compte.</div></div></section><section id="register" class="screen"><div class="panel"><h2>Créer un compte artisan</h2><div class="notice">Renseignez vos informations. Votre numéro WhatsApp servira à vous connecter.</div>
+<section id="artisan-login" class="screen"><div class="panel"><h2>👷 Espace artisan</h2><p style="font-size:13px;color:#718078">Connectez-vous pour gérer votre profil et publier vos réalisations.</p><div class="field"><label>Téléphone WhatsApp</label><input id="login-phone" type="tel" placeholder="+229XXXXXXXX"></div><div class="field"><label>Mot de passe</label><div style="position:relative"><input id="login-pass" type="password" placeholder="Votre mot de passe" autocomplete="current-password" style="width:100%;padding-right:48px;box-sizing:border-box"><button type="button" class="password-toggle" aria-label="Afficher le mot de passe" aria-pressed="false" onclick="togglePass('login-pass',this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;padding:6px;cursor:pointer;font-size:18px;color:#53665a">🔒</button></div></div><button class="btn" onclick="loginArtisan()">Se connecter</button><button class="btn orange" style="margin-top:10px" onclick="show('register')">Créer un compte artisan</button><div class="notice">Les clients peuvent consulter le fil et l'annuaire sans compte.</div></div></section><section id="register" class="screen"><div class="panel"><h2>Créer un compte artisan</h2><div class="notice">Renseignez vos informations. Votre numéro WhatsApp servira à vous connecter.</div>
 <div class="field"><label>Nom complet *</label><input id="r-name" autocomplete="name" placeholder="Votre nom complet"></div>
 <div class="field"><label>Téléphone WhatsApp *</label><input id="r-phone" type="tel" autocomplete="tel" placeholder="+229XXXXXXXX"></div>
-<div class="field"><label>Mot de passe (8 caractères minimum) *</label><input id="r-pass" type="password" autocomplete="new-password" placeholder="Créer un mot de passe"></div><div class="field"><label>Métier *</label><select id="r-job"><option value="">Choisir votre métier</option></select></div>
+<div class="field"><label>Mot de passe (8 caractères minimum) *</label><div style="position:relative"><input id="r-pass" type="password" autocomplete="new-password" placeholder="Créer un mot de passe" style="width:100%;padding-right:48px;box-sizing:border-box"><button type="button" class="password-toggle" aria-label="Afficher le mot de passe" aria-pressed="false" onclick="togglePass('r-pass',this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;padding:6px;cursor:pointer;font-size:18px;color:#53665a">🔒</button></div></div><div class="field"><label>Métier *</label><select id="r-job"><option value="">Choisir votre métier</option></select></div>
 <div class="field"><label>Ville *</label><input id="r-city" placeholder="Ex. Cotonou"></div>
 <button class="btn" onclick="register()">S'inscrire</button></div></section>
 <section id="artisan-space" class="screen"><div class="panel"><h2>Mon espace professionnel</h2><div id="artisan-status"></div><div id="publish-area" class="hidden"><div class="field"><label>Décrivez votre réalisation</label><textarea id="p-text"></textarea></div><div class="field"><label>Photo de la réalisation</label><input id="p-photo" type="file" accept="image/*"></div><button class="btn" onclick="publish()">Publier sur le fil</button></div><button class="btn soft" style="margin-top:12px" onclick="logout()">Se déconnecter</button></div></section>
@@ -126,6 +129,9 @@ const supabaseClient = (window.supabase && typeof window.supabase.createClient==
 const jobs=['Plombier','Électricien','Menuisier','Maçon','Peintre','Tailleur','Climaticien','Matelassier','Charpentier','Carreleur','Mécanicien','Soudeur','Autre'];
 let artisans=[], posts=[], current=null, viewedProfile=null;
 let likedPosts=[];
+let artisanRatings={};
+try { artisanRatings=JSON.parse(localStorage.getItem('ba_artisan_ratings_v1')||'{}'); if(!artisanRatings || typeof artisanRatings!=='object') artisanRatings={}; } catch(e) { artisanRatings={}; }
+function saveRatings(){localStorage.setItem('ba_artisan_ratings_v1',JSON.stringify(artisanRatings))}
 try { likedPosts=JSON.parse(localStorage.getItem('ba_liked_posts_v1')||'[]'); if(!Array.isArray(likedPosts)) likedPosts=[]; }
 catch(e) { likedPosts=[]; }
 function saveLikedPosts(){localStorage.setItem('ba_liked_posts_v1',JSON.stringify(likedPosts))}
@@ -197,8 +203,10 @@ function renderFeed(){
 }
 function postHTML(p){
   const photo=p.photo?`<img class="post-image" src="${p.photo}" alt="Réalisation">`:'';
+  const owner=!!current && String(current.phone)===String(p.phone||p.authorPhone);
+  const deleteControl=owner?`<button class="delete-post" onclick="deletePost('${esc(p.id)}')">🗑 Supprimer ma publication</button>`:'';
   const comments=(p.comments||[]).map(c=>`<div class="comment">${esc(c)}</div>`).join('');
-  return `<article class="post"><div class="post-head"><div class="avatar">🔧</div><div class="post-author"><button class="author-link" onclick="openProfile('${esc(p.phone||p.authorPhone||p.id)}')"><strong>${esc(p.name)}</strong></button><small>${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')}</small></div><button class="more" onclick="toast('Options de publication')">•••</button></div><div class="post-text">${esc(p.text||'')}</div>${photo}<div class="post-stats"><span>👍 ${p.likes||0} mentions J’aime</span><span>${(p.comments||[]).length} commentaire(s)</span></div><div class="post-actions"><button id="like-${esc(p.id)}" class="${likedPosts.includes(String(p.id))?'liked':''}" onclick="likePost('${esc(p.id)}')">${likedPosts.includes(String(p.id))?'♥ J’aime':'♡ J’aime'}</button><button onclick="document.getElementById('comment-${esc(p.id)}').focus()">▢ Commenter</button><button onclick="sharePost()">↗ Partager</button></div><div class="comment-list" id="comments-${esc(p.id)}">${comments}</div><div class="comment-form"><input id="comment-${esc(p.id)}" placeholder="Écrire un commentaire…" maxlength="180"><button onclick="commentPost('${esc(p.id)}')">Envoyer</button></div></article>`;
+  return `<article class="post"><div class="post-head"><div class="avatar">🔧</div><div class="post-author"><button class="author-link" onclick="openProfile('${esc(p.phone||p.authorPhone||p.id)}')"><strong>${esc(p.name)}</strong></button><small>${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')}</small></div><button class="more" onclick="toast('Options de publication')">•••</button></div><div class="post-text">${esc(p.text||'')}</div>${photo}<div class="post-stats"><span>👍 ${p.likes||0} mentions J’aime</span><span>${(p.comments||[]).length} commentaire(s)</span></div><div class="post-actions"><button id="like-${esc(p.id)}" class="${likedPosts.includes(String(p.id))?'liked':''}" onclick="likePost('${esc(p.id)}')">${likedPosts.includes(String(p.id))?'♥ J’aime':'♡ J’aime'}</button><button onclick="document.getElementById('comment-${esc(p.id)}').focus()">▢ Commenter</button><button onclick="sharePost()">↗ Partager</button></div><div class="comment-list" id="comments-${esc(p.id)}">${comments}</div><div class="comment-form"><input id="comment-${esc(p.id)}" placeholder="Écrire un commentaire…" maxlength="180"><button onclick="commentPost('${esc(p.id)}')">Envoyer</button></div>${deleteControl}</article>`;
 }
 function findPost(id){return posts.find(p=>String(p.id)===String(id))}
 function likePost(id){
@@ -213,6 +221,13 @@ function likePost(id){
     p.likes=(p.likes||0)+1;
   }
   saveLikedPosts();savePosts();renderFeed();
+}
+function deletePost(id){
+  const p=findPost(id);
+  if(!p || !current || String(current.phone)!==String(p.phone||p.authorPhone)) return toast('Vous ne pouvez supprimer que vos propres publications.');
+  if(!confirm('Supprimer cette publication enregistrée sur cet appareil ?')) return;
+  posts=posts.filter(x=>String(x.id)!==String(id)); likedPosts=likedPosts.filter(x=>x!==String(id));
+  savePosts();saveLikedPosts();renderFeed();if(viewedProfile)renderProfile();toast('Publication supprimée.');
 }
 function commentPost(id){
   const input=document.getElementById('comment-'+id),value=input.value.trim();if(!value)return;
@@ -253,14 +268,13 @@ if(profileError) throw profileError;
   finally{button.disabled=false;button.textContent='S’inscrire'}
 }
 function togglePass(id, el){
-  const input = document.getElementById(id);
-  if(input.type === "password"){
-    input.type = "text";
-    el.textContent = "🔓";
-  } else {
-    input.type = "password";
-    el.textContent = "🔒";
-  }
+  const input=document.getElementById(id);
+  if(!input || !el) return;
+  const showing=input.type==="password";
+  input.type=showing?"text":"password";
+  el.textContent=showing?"🔓":"🔒";
+  el.setAttribute("aria-label",showing?"Masquer le mot de passe":"Afficher le mot de passe");
+  el.setAttribute("aria-pressed",showing?"true":"false");
 }
 async function loginArtisan(){
  const phone=normalizePhone(document.getElementById('login-phone').value);
@@ -270,7 +284,7 @@ async function loginArtisan(){
   try{
   const {data:profile,error:profileError}=await supabaseClient.from('utilisateurs').select('*').eq('telephone',phone).single();
   if(profileError) throw new Error('Compte introuvable, inscris-toi d’abord');
-    current=toCard(profile);saveSession();await loadArtisans();show('artisan-space');toast('Connexion réussie.');
+    current=toCard(profile);saveSession();await loadArtisans();show('artisan-space');toast('Profil ouvert. Le mot de passe doit être vérifié avec Supabase Auth.');
   }catch(error){console.error(error);toast(error.message||'Connexion impossible.')}
   finally{button.disabled=false;button.textContent='Se connecter'}
 }
@@ -297,15 +311,37 @@ function openProfile(phone){
   viewedProfile=person;
   show('profile');
 }
+function clientRatingKey(){
+  let key=localStorage.getItem('ba_client_rating_key_v1');
+  if(!key){key='client-'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('ba_client_rating_key_v1',key)}
+  return key;
+}
+function rateArtisan(phone,stars){
+  if(current && String(current.phone)===String(phone)) return toast("Vous ne pouvez pas noter votre propre profil.");
+  if(![1,2,3,4,5].includes(Number(stars))) return;
+  const list=Array.isArray(artisanRatings[phone])?artisanRatings[phone]:[];
+  const key=clientRatingKey();
+  const existing=list.find(x=>x.clientKey===key);
+  if(existing) existing.stars=Number(stars);
+  else list.push({clientKey:key,stars:Number(stars)});
+  artisanRatings[phone]=list;saveRatings();renderProfile();
+  toast(existing?"Votre note a été mise à jour.":"Merci pour votre évaluation !");
+}
 function renderProfile(){
   const p=viewedProfile;
   if(!p){document.getElementById('profile-content').innerHTML='<p>Profil introuvable.</p>';return}
   const phone=String(p.phone||p.authorPhone||'');
   const ownPosts=posts.filter(x=>String(x.phone||x.authorPhone)===phone);
+  const entries=Array.isArray(artisanRatings[phone])?artisanRatings[phone]:[];
+  const average=entries.length?entries.reduce((sum,x)=>sum+Number(x.stars||0),0)/entries.length:0;
+  const myRating=entries.find(x=>x.clientKey===clientRatingKey());
+  const canRate=!current || String(current.phone)!==phone;
+  const stars=canRate?`<div class="rating-stars">${[1,2,3,4,5].map(n=>`<button class="${myRating&&Number(myRating.stars)>=n?'selected':''}" aria-label="${n} étoile(s)" onclick="rateArtisan('${esc(phone)}',${n})">★</button>`).join('')}</div>`:'<span style="font-size:12px;color:var(--muted)">Votre propre profil</span>';
   document.getElementById('profile-content').innerHTML=`
     <div class="profile-cover"></div>
     <div class="profile-head"><div class="avatar">🔧</div><div><div class="profile-name">${esc(p.name)}</div><div class="profile-meta">${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')}</div></div></div>
     <p style="font-size:13px;color:var(--muted);margin:14px 0 0">Artisan inscrit sur Bons Artisans Bénin.</p>
+    <div class="profile-rating"><div><strong style="font-size:13px">Évaluer cet artisan</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">${myRating?'Votre note : '+myRating.stars+'/5':'Donnez une note de 1 à 5 étoiles'}</div>${stars}</div><div class="rating-summary"><strong style="font-size:17px;color:var(--ink)">${entries.length?average.toFixed(1):'—'} ★</strong><br>${entries.length} avis</div></div>
     ${phone?`<a href="https://wa.me/${phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:14px">Contacter sur WhatsApp</a>`:''}
     <button class="btn soft" style="margin-top:9px" onclick="show('feed')">Retour au fil</button>`;
   document.getElementById('profile-posts').innerHTML='<div class="panel"><h2>Ses publications</h2></div>'+
