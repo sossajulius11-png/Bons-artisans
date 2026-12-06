@@ -72,9 +72,9 @@ main{padding-bottom:12px}
 .notice{background:#fff7e9;border:1px solid #f4dfbf;color:#79551e;padding:11px;border-radius:12px;font-size:12px;line-height:1.5;margin:10px 0}
 .artisan-row{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.artisan-row:last-child{border:0}.artisan-row .info{flex:1}.artisan-row strong{font-size:13px}.artisan-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
 .toast{position:fixed;z-index:80;bottom:90px;left:50%;transform:translateX(-50%);background:#17231c;color:#fff;border-radius:22px;padding:11px 16px;font-size:12px;display:none;max-width:90%;box-shadow:var(--shadow)}.toast.show{display:block;animation:screenIn .2s}
-.profile-cover{height:105px;background:linear-gradient(130deg,var(--g),#0b9a5b,var(--o));border-radius:15px 15px 0 0;margin:-16px -16px 0}
+.profile-cover{height:125px;background:linear-gradient(130deg,var(--g),#0b9a5b,var(--o));background-size:cover;background-position:center;border-radius:15px 15px 0 0;margin:-16px -16px 0;position:relative}
 .profile-head{display:flex;align-items:flex-end;gap:12px;margin-top:-28px;position:relative}
-.profile-head .avatar{width:76px;height:76px;border:4px solid #fff;font-size:30px}
+.profile-head .avatar{width:76px;height:76px;border:4px solid #fff;font-size:30px}.profile-head .avatar img{width:100%;height:100%;object-fit:cover}.profile-tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.profile-tools button,.post-menu button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 11px;color:var(--g);font-size:12px;font-weight:700}.post-menu{display:none;background:#f7f9f7;border:1px solid var(--line);border-radius:12px;padding:7px;margin-top:8px;gap:6px;flex-wrap:wrap}.post-menu.open{display:flex}
 .profile-name{font-size:18px;font-weight:900}
 .profile-meta{font-size:12px;color:var(--muted);margin-top:4px}
 .profile-rating{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:11px 12px;background:#f5f7f5;border-radius:12px}
@@ -186,7 +186,8 @@ function renderStories(){
   document.getElementById('stories').innerHTML=items.map((item,i)=>`<div class="story" onclick="${i===0?"show('artisan-login')":`document.getElementById('search').value='${item[0]}';renderFeed()`}"><div class="story-ring"><div>${item[1]}</div></div>${esc(item[0])}</div>`).join('');
 }
 function toCard(a){
-  return {id:a.telephone,name:a.nom,phone:a.telephone,job:a.metier,city:a.ville,area:'',bio:'',photo:'',likes:0,comments:[]};
+  const d=profileData(a.telephone);
+  return {id:a.telephone,name:d.name||a.nom,phone:a.telephone,job:d.job||a.metier,city:d.city||a.ville,area:'',bio:d.bio||'',photo:d.photo||'',cover:d.cover||'',likes:0,comments:[]};
 }
 async function loadArtisans(){
   if(!supabaseClient){ toast('Service de données indisponible. Vérifiez votre connexion Internet.'); return; }
@@ -204,9 +205,13 @@ function renderFeed(){
 function postHTML(p){
   const photo=p.photo?`<img class="post-image" src="${p.photo}" alt="Réalisation">`:'';
   const owner=!!current && String(current.phone)===String(p.phone||p.authorPhone);
-  const deleteControl=owner?`<button class="delete-post" onclick="deletePost('${esc(p.id)}')">🗑 Supprimer ma publication</button>`:'';
+  const menuId='post-menu-'+String(p.id).replace(/[^a-zA-Z0-9_-]/g,'');
   const comments=(p.comments||[]).map(c=>`<div class="comment">${esc(c)}</div>`).join('');
-  return `<article class="post"><div class="post-head"><div class="avatar">🔧</div><div class="post-author"><button class="author-link" onclick="openProfile('${esc(p.phone||p.authorPhone||p.id)}')"><strong>${esc(p.name)}</strong></button><small>${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')}</small></div><button class="more" onclick="toast('Options de publication')">•••</button></div><div class="post-text">${esc(p.text||'')}</div>${photo}<div class="post-stats"><span>👍 ${p.likes||0} mentions J’aime</span><span>${(p.comments||[]).length} commentaire(s)</span></div><div class="post-actions"><button id="like-${esc(p.id)}" class="${likedPosts.includes(String(p.id))?'liked':''}" onclick="likePost('${esc(p.id)}')">${likedPosts.includes(String(p.id))?'♥ J’aime':'♡ J’aime'}</button><button onclick="document.getElementById('comment-${esc(p.id)}').focus()">▢ Commenter</button><button onclick="sharePost()">↗ Partager</button></div><div class="comment-list" id="comments-${esc(p.id)}">${comments}</div><div class="comment-form"><input id="comment-${esc(p.id)}" placeholder="Écrire un commentaire…" maxlength="180"><button onclick="commentPost('${esc(p.id)}')">Envoyer</button></div>${deleteControl}</article>`;
+  const avatar=profileData(p.phone||p.authorPhone).photo?`<img src="${profileData(p.phone||p.authorPhone).photo}" alt="Photo de profil">`:'🔧';
+  const menu=owner
+    ? `<div class="post-menu" id="${menuId}"><button onclick="editPost('${esc(p.id)}')">✏️ Modifier</button><button onclick="deletePost('${esc(p.id)}')">🗑️ Supprimer</button><button onclick="copyPostLink('${esc(p.id)}')">🔗 Copier le lien</button><button onclick="sharePost('${esc(p.id)}')">↗ Partager</button></div>`
+    : `<div class="post-menu" id="${menuId}"><button onclick="reportPost('${esc(p.id)}')">⚑ Signaler</button><button onclick="hidePost('${esc(p.id)}')">Masquer</button><button onclick="copyPostLink('${esc(p.id)}')">🔗 Copier le lien</button><button onclick="sharePost('${esc(p.id)}')">↗ Partager</button></div>`;
+  return `<article class="post"><div class="post-head"><div class="avatar">${avatar}</div><div class="post-author"><button class="author-link" onclick="openProfile('${esc(p.phone||p.authorPhone||p.id)}')"><strong>${esc(p.name)}</strong></button><small>${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')}</small></div><button class="more" aria-label="Options de publication" onclick="togglePostMenu('${menuId}')">•••</button></div>${menu}<div class="post-text">${esc(p.text||'')}</div>${photo}<div class="post-stats"><span>👍 ${p.likes||0} mentions J’aime</span><span>${(p.comments||[]).length} commentaire(s)</span></div><div class="post-actions"><button id="like-${esc(p.id)}" class="${likedPosts.includes(String(p.id))?'liked':''}" onclick="likePost('${esc(p.id)}')">${likedPosts.includes(String(p.id))?'♥ J’aime':'♡ J’aime'}</button><button onclick="document.getElementById('comment-${esc(p.id)}').focus()">▢ Commenter</button><button onclick="sharePost('${esc(p.id)}')">↗ Partager</button></div><div class="comment-list" id="comments-${esc(p.id)}">${comments}</div><div class="comment-form"><input id="comment-${esc(p.id)}" placeholder="Écrire un commentaire…" maxlength="180"><button onclick="commentPost('${esc(p.id)}')">Envoyer</button></div></article>`;
 }
 function findPost(id){return posts.find(p=>String(p.id)===String(id))}
 function likePost(id){
@@ -222,21 +227,39 @@ function likePost(id){
   }
   saveLikedPosts();savePosts();renderFeed();
 }
+function togglePostMenu(id){const el=document.getElementById(id);if(el)el.classList.toggle('open')}
+function editPost(id){
+  const p=findPost(id);
+  if(!p || !current || String(current.phone)!==String(p.phone||p.authorPhone)) return toast('Vous ne pouvez modifier que vos propres publications.');
+  const value=prompt('Modifier le texte de votre publication :',p.text||'');
+  if(value===null)return;
+  if(!value.trim())return toast('Le texte ne peut pas être vide.');
+  p.text=value.trim();savePosts();renderFeed();if(viewedProfile)renderProfile();toast('Publication modifiée sur cet appareil.');
+}
 function deletePost(id){
   const p=findPost(id);
   if(!p || !current || String(current.phone)!==String(p.phone||p.authorPhone)) return toast('Vous ne pouvez supprimer que vos propres publications.');
-  if(!confirm('Supprimer cette publication enregistrée sur cet appareil ?')) return;
+  if(!confirm('Supprimer définitivement cette publication de cet appareil ?')) return;
   posts=posts.filter(x=>String(x.id)!==String(id)); likedPosts=likedPosts.filter(x=>x!==String(id));
-  savePosts();saveLikedPosts();renderFeed();if(viewedProfile)renderProfile();toast('Publication supprimée.');
+  savePosts();saveLikedPosts();renderFeed();if(viewedProfile)renderProfile();toast('Publication supprimée de cet appareil.');
 }
+async function copyPostLink(id){
+  const url=location.href.split('#')[0]+'#publication-'+encodeURIComponent(id);
+  try{await navigator.clipboard.writeText(url);toast('Lien copié.')}catch(e){prompt('Copiez ce lien :',url)}
+}
+function reportPost(id){toast('Signalement : cette fonction nécessitera un espace de modération connecté.')}
+function hidePost(id){toast('Masquage temporaire non encore synchronisé.')}
+
 function commentPost(id){
   const input=document.getElementById('comment-'+id),value=input.value.trim();if(!value)return;
   const p=findPost(id);if(p){p.comments=p.comments||[];p.comments.push('Visiteur : '+value);savePosts();renderFeed()}
   else{const box=document.getElementById('comments-'+id);box.innerHTML+=`<div class="comment">${esc(value)}</div>`;input.value=''}
   toast('Commentaire ajouté.');
 }
-function sharePost(){
-  if(navigator.share) navigator.share({title:'Bons Artisans Bénin',text:'Découvre Bons Artisans Bénin'}).catch(()=>{});
+function sharePost(id){
+  const p=id?findPost(id):null;
+  const text=p?`${p.name} sur Bons Artisans Bénin : ${p.text||'Découvrez cette réalisation.'}`:'Découvre Bons Artisans Bénin';
+  if(navigator.share) navigator.share({title:'Bons Artisans Bénin',text}).catch(()=>{});
   else toast('Utilisez le menu de votre navigateur pour partager.');
 }
 function renderDirectory(){
@@ -291,7 +314,7 @@ async function loginArtisan(){
 function renderArtisanSpace(){
   if(!current)return show('artisan-login');
   const profile=artisans.find(a=>a.phone===current.phone)||current;
-  document.getElementById('artisan-status').innerHTML=`<h3>${esc(profile.name)}</h3><p>Votre espace professionnel est prêt.</p>`;
+  document.getElementById('artisan-status').innerHTML=`<h3>${esc(profile.name)}</h3><p>Votre espace professionnel est prêt.</p><button class="btn soft" style="margin-top:8px" onclick="openProfile('${esc(current.phone)}')">👤 Voir et modifier mon profil</button>`;
   document.getElementById('publish-area').classList.remove('hidden');
 }
 async function publish(){
@@ -327,10 +350,41 @@ function rateArtisan(phone,stars){
   artisanRatings[phone]=list;saveRatings();renderProfile();
   toast(existing?"Votre note a été mise à jour.":"Merci pour votre évaluation !");
 }
+
+function allProfileData(){try{return JSON.parse(localStorage.getItem('ba_profile_data_v1')||'{}')||{}}catch(e){return {}}}
+function profileData(phone){return allProfileData()[String(phone||'')]||{}}
+function saveProfileData(phone,data){const all=allProfileData();all[String(phone)]=Object.assign({},all[String(phone)]||{},data);localStorage.setItem('ba_profile_data_v1',JSON.stringify(all))}
+async function updateProfileImage(kind){
+  if(!current || !viewedProfile || String(current.phone)!==String(viewedProfile.phone||viewedProfile.authorPhone))return toast('Vous pouvez modifier uniquement votre propre profil.');
+  const picker=document.createElement('input');picker.type='file';picker.accept='image/*';
+  picker.onchange=async()=>{try{const file=picker.files[0];if(!file)return;const data=await readFile(file);if(!data)return;saveProfileData(current.phone,{[kind]:data});renderProfile();toast(kind==='photo'?'Photo de profil mise à jour sur cet appareil.':'Photo de couverture mise à jour sur cet appareil.')}catch(e){toast(e.message||'Impossible de charger cette image.')}};
+  picker.click();
+}
+function removeProfileImage(kind){
+  if(!current || !viewedProfile || String(current.phone)!==String(viewedProfile.phone||viewedProfile.authorPhone))return;
+  if(!confirm('Supprimer cette photo ?'))return;
+  saveProfileData(current.phone,{[kind]:''});renderProfile();toast('Photo supprimée de cet appareil.');
+}
+function editMyProfile(){
+  if(!current || !viewedProfile || String(current.phone)!==String(viewedProfile.phone||viewedProfile.authorPhone))return toast('Vous pouvez modifier uniquement votre propre profil.');
+  const d=profileData(current.phone);
+  const name=prompt('Votre nom :',current.name||viewedProfile.name||'');if(name===null)return;
+  const job=prompt('Votre métier :',current.job||viewedProfile.job||'');if(job===null)return;
+  const city=prompt('Votre ville :',current.city||viewedProfile.city||'');if(city===null)return;
+  const bio=prompt('Votre présentation :',d.bio||'');if(bio===null)return;
+  if(!name.trim()||!job.trim()||!city.trim())return toast('Le nom, le métier et la ville sont obligatoires.');
+  current.name=name.trim();current.job=job.trim();current.city=city.trim();saveSession();
+  saveProfileData(current.phone,{name:current.name,job:current.job,city:current.city,bio:bio.trim()});
+  viewedProfile=Object.assign({},viewedProfile,{name:current.name,job:current.job,city:current.city});
+  renderProfile();renderFeed();renderDirectory();toast('Profil modifié sur cet appareil.');
+}
+
 function renderProfile(){
   const p=viewedProfile;
   if(!p){document.getElementById('profile-content').innerHTML='<p>Profil introuvable.</p>';return}
   const phone=String(p.phone||p.authorPhone||'');
+  const own=!!current && String(current.phone)===phone;
+  const pd=profileData(phone);
   const ownPosts=posts.filter(x=>String(x.phone||x.authorPhone)===phone);
   const entries=Array.isArray(artisanRatings[phone])?artisanRatings[phone]:[];
   const average=entries.length?entries.reduce((sum,x)=>sum+Number(x.stars||0),0)/entries.length:0;
@@ -338,9 +392,10 @@ function renderProfile(){
   const canRate=!current || String(current.phone)!==phone;
   const stars=canRate?`<div class="rating-stars">${[1,2,3,4,5].map(n=>`<button class="${myRating&&Number(myRating.stars)>=n?'selected':''}" aria-label="${n} étoile(s)" onclick="rateArtisan('${esc(phone)}',${n})">★</button>`).join('')}</div>`:'<span style="font-size:12px;color:var(--muted)">Votre propre profil</span>';
   document.getElementById('profile-content').innerHTML=`
-    <div class="profile-cover"></div>
-    <div class="profile-head"><div class="avatar">🔧</div><div><div class="profile-name">${esc(p.name)}</div><div class="profile-meta">${esc(p.job||'Artisan')} · ${esc(p.city||'Bénin')}</div></div></div>
-    <p style="font-size:13px;color:var(--muted);margin:14px 0 0">Artisan inscrit sur Bons Artisans Bénin.</p>
+    <div class="profile-cover" style="${pd.cover?'background-image:url(\''+pd.cover+'\')':''}"></div>
+    <div class="profile-head"><div class="avatar">${pd.photo?`<img src="${pd.photo}" alt="Photo de profil">`:'🔧'}</div><div><div class="profile-name">${esc(pd.name||p.name)}</div><div class="profile-meta">${esc(pd.job||p.job||'Artisan')} · ${esc(pd.city||p.city||'Bénin')}</div></div></div>
+    <p style="font-size:13px;color:var(--muted);margin:14px 0 0">${esc(pd.bio||'Artisan inscrit sur Bons Artisans Bénin.')}</p>
+    ${own?`<div class="profile-tools"><button onclick="editMyProfile()">✏️ Modifier mon profil</button><button onclick="updateProfileImage('photo')">📷 ${pd.photo?'Changer':'Ajouter'} ma photo</button>${pd.photo?`<button onclick="removeProfileImage('photo')">Supprimer ma photo</button>`:''}<button onclick="updateProfileImage('cover')">🖼️ ${pd.cover?'Changer':'Ajouter'} la couverture</button>${pd.cover?`<button onclick="removeProfileImage('cover')">Retirer la couverture</button>`:''}</div>`:''}
     <div class="profile-rating"><div><strong style="font-size:13px">Évaluer cet artisan</strong><div style="font-size:11px;color:var(--muted);margin-top:3px">${myRating?'Votre note : '+myRating.stars+'/5':'Donnez une note de 1 à 5 étoiles'}</div>${stars}</div><div class="rating-summary"><strong style="font-size:17px;color:var(--ink)">${entries.length?average.toFixed(1):'—'} ★</strong><br>${entries.length} avis</div></div>
     ${phone?`<a href="https://wa.me/${phone.replace(/\D/g,'')}" target="_blank" rel="noopener" class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:14px">Contacter sur WhatsApp</a>`:''}
     <button class="btn soft" style="margin-top:9px" onclick="show('feed')">Retour au fil</button>`;
